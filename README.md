@@ -1,31 +1,62 @@
-# Claudius
+<h1 align="center">
+  <img src="res/claudius_256.png" width="94" alt="Roman coin with the profile of Emperor Claudius">
+  <img src="doc/claudius-title.png" width="436" alt="Claudius">
+</h1>
 
-[![Build Claudius](https://github.com/csfreitas/claudius/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/csfreitas/claudius/actions/workflows/main.yml)
-[![Campaign tests](https://github.com/csfreitas/claudius/actions/workflows/campaign-localization.yml/badge.svg?branch=main)](https://github.com/csfreitas/claudius/actions/workflows/campaign-localization.yml)
+<p align="center">
+  <strong>Play Caesar III campaigns in your language.</strong><br>
+  <a href="#play-on-windows-x64">Play</a> ·
+  <a href="#translate-a-campaign">Translate</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a> ·
+  <a href="https://github.com/csfreitas/claudius/issues/new/choose">Report a problem</a>
+</p>
 
-Claudius is a community-maintained Caesar III engine based on [Augustus](https://github.com/Keriew/augustus) and [Julius](https://github.com/bvschaik/julius). Its Windows campaign manager lets you play a translated campaign, mix languages for text and audio, or make a translation to share.
+<p align="center">
+  <a href="https://github.com/csfreitas/claudius/actions/workflows/main.yml"><img src="https://github.com/csfreitas/claudius/actions/workflows/main.yml/badge.svg?branch=main" alt="Build Claudius"></a>
+  <a href="https://github.com/csfreitas/claudius/actions/workflows/campaign-localization.yml"><img src="https://github.com/csfreitas/claudius/actions/workflows/campaign-localization.yml/badge.svg?branch=main" alt="Campaign tests"></a>
+</p>
 
-**You need your own copy of Caesar III.** Get custom campaigns and translation packs separately. Claudius keeps its own profile and leaves the original campaign files intact.
+Claudius is an independent community project built on [Augustus](https://github.com/Keriew/augustus). We follow Augustus development and give players a way to try new features and fixes while we work on them with the community.
+
+## How does Claudius differ from Augustus?
+
+Augustus builds on [Julius](https://github.com/bvschaik/julius) and provides the city building, gameplay improvements and custom campaign support you know. We bring those updates into Claudius and focus our own work on a few areas.
+
+| What you want to do | What Claudius adds |
+| --- | --- |
+| Play a translated campaign | Install a translation ZIP in the Windows manager. Switch or remove it without editing the campaign files. |
+| Choose what you read and hear | Pick text, voices and music separately for each campaign. Missing translations fall back to the original content. |
+| Make a translation | Edit mission briefings, messages and map names, test a few lines in the game and share a pack. |
+| Play in Brazilian Portuguese | Use revised labels, font fixes and controls that handle longer translations. |
+
+**Why try Claudius now?** You can use these features today and tell us what works in a real campaign. We test changes here and propose suitable improvements to Augustus. Its maintainers decide what to adopt and when. When Augustus covers the same need, we aim to use its implementation. Some tools, like the Windows manager, may stay specific to Claudius.
+
+<p align="center">
+  <img src="doc/claudius-manager.png" width="690" alt="Claudius campaign manager with French text, Brazilian Portuguese voices and original music selected"><br>
+  <em>Example with sample packs for Reconquered. The launcher stays in English.</em>
+</p>
 
 ## Play on Windows x64
 
-1. Sign in to GitHub and open [Build Claudius](https://github.com/csfreitas/claudius/actions/workflows/main.yml?query=branch%3Amain). Choose a completed run with a successful **Windows MSVC x64** job. Download **Claudius-Windows-x64** under **Artifacts**.
-2. Extract the whole ZIP to a writable folder and open **Claudius.exe**. If needed, use **Locate game** to select the folder containing `c3.eng`.
+**You need your own copy of Caesar III.** Get custom campaigns and translation packs separately.
+
+1. Sign in to GitHub and open [Build Claudius](https://github.com/csfreitas/claudius/actions/workflows/main.yml?query=branch%3Amain). Choose a run with a successful **Windows MSVC x64** job. Download **Claudius-Windows-x64** under **Artifacts**.
+2. Extract the whole ZIP to its own folder and open **Claudius.exe**. If needed, use **Locate game** to select the folder containing `c3.eng`.
 3. For the original campaign, click **Play**. For a custom campaign, click **Add campaign** and select its `Settings.xml` or `.campaign` file. Extract ordinary campaign ZIPs first.
-4. To add a translation, choose **Install or update ZIP** and open the matching translation ZIP directly. Pick **Text**, **Voice** and **Music**, click **Play**, then select the campaign in the game.
+4. Choose **Install or update ZIP** and open the matching translation ZIP directly. Pick **Text**, **Voice** and **Music**, click **Play**, then select the campaign in the game.
 
-The launcher starts in English. The menu at the top right also offers Brazilian Portuguese and French. To change a campaign's languages in the game, use **Translations** on the campaign selection screen.
+The launcher starts in English. The top-right menu also offers Brazilian Portuguese and French. Use **Translations** on the campaign selection screen to change the campaign languages later.
 
-These are development builds. The other platforms build the engine without the Windows launcher. For gameplay help, see the [Augustus manual](res/manual/augustus_manual_en_4_0.pdf).
+The launcher keeps a separate profile. Use **Open profile** to find it. These are development builds, so keep a backup before trying an existing save. Other platforms build the engine without the Windows manager. For gameplay help, see the [Augustus manual](res/manual/augustus_manual_en_4_0.pdf).
 
 ## Translate a campaign
 
-Select the campaign and click **New translation**. Enter a language code such as `fr`, translate a few lines, and click **Save and install** to try them. Empty fields use the original text. **Save ZIP** creates a project you can share or reopen with **Continue from ZIP**.
+Want to translate a campaign into French? Select it, click **New translation** and enter `fr`. Translate a few lines and click **Save and install** to try them. Empty fields use the original text. **Save ZIP** creates a pack you can share or reopen with **Continue from ZIP**.
 
-[Translation guide](doc/custom_campaign_localization.md) · [Report a problem](https://github.com/csfreitas/claudius/issues/new/choose) · [Contribute](CONTRIBUTING.md)
+[See the editor](doc/claudius-editor.png) · [Read the translation guide](doc/custom_campaign_localization.md) · [Help test or contribute](CONTRIBUTING.md)
 
-## About the project
+## Credits
 
-Claudius is an independent community project. We use OpenAI Codex to help write code, run tests and prepare documentation. Using Codex does not imply sponsorship or endorsement by OpenAI.
+Thanks to the Julius and Augustus contributors, campaign authors, translators and players who make this work possible. We use OpenAI Codex to help with development, testing and documentation. This does not imply sponsorship or endorsement by OpenAI.
 
-Thanks to the Julius and Augustus contributors and the Caesar III community. See the [code license](LICENSE.txt) and [asset license](res/assets/LICENSE).
+[Code license](LICENSE.txt) · [Asset license](res/assets/LICENSE)
