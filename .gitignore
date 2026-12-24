@@ -16,6 +16,7 @@ res/packed_assets/
 
 # Build output and data directories
 /build*/
+/deploy/
 /release
 out/
 cmake-build-debug

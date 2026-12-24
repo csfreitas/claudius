@@ -1,9 +1,11 @@
 name: Campaign localization tests
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - 'CMakeLists.txt'
       - 'src/**'
       - 'ext/**'
       - 'tests/**'
@@ -12,6 +14,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'CMakeLists.txt'
       - 'src/**'
       - 'ext/**'
       - 'tests/**'
