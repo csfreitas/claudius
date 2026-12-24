@@ -1,5 +1,7 @@
 # Custom campaign localization
 
+**English** · [Português (Brasil)](custom_campaign_localization.pt-BR.md)
+
 Custom campaigns may provide optional language overlays for their custom messages and campaign/mission display metadata. Claudius also supports separate localized speech and music companions. Original campaign and scenario files remain canonical and are not modified when an overlay is loaded.
 
 ## Make a translation in the Windows manager

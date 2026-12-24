@@ -1,5 +1,7 @@
 # Building and maintaining Claudius
 
+**English** · [Português (Brasil)](claudius.pt-BR.md)
+
 Clone the repository with its video dependencies.
 
 ```sh

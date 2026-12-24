@@ -1,5 +1,7 @@
 # Contributing to Claudius
 
+**English** · [Português (Brasil)](CONTRIBUTING.pt-BR.md)
+
 You can help by trying a campaign, sharing a translation, or fixing a bug. You don't need to know C to get started.
 
 ## Players and translators

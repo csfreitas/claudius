@@ -4,6 +4,10 @@
 </h1>
 
 <p align="center">
+  <strong>English</strong> · <a href="README.pt-BR.md">Português (Brasil)</a>
+</p>
+
+<p align="center">
   <strong>Play Caesar III campaigns in your language.</strong><br>
   <a href="#play-on-windows-x64">Play</a> ·
   <a href="#translate-a-campaign">Translate</a> ·
@@ -40,14 +44,14 @@ Augustus builds on [Julius](https://github.com/bvschaik/julius) and provides the
 
 **You need your own copy of Caesar III.** Get custom campaigns and translation packs separately.
 
-1. Sign in to GitHub and open [Build Claudius](https://github.com/csfreitas/claudius/actions/workflows/main.yml?query=branch%3Amain). Choose a run with a successful **Windows MSVC x64** job. Download **Claudius-Windows-x64** under **Artifacts**.
-2. Extract the whole ZIP to its own folder and open **Claudius.exe**. If needed, use **Locate game** to select the folder containing `c3.eng`.
+1. Download the **Windows x64** ZIP from [Releases](https://github.com/csfreitas/claudius/releases). For development builds, sign in to GitHub and download **Claudius-Windows-x64** from a successful [Windows MSVC x64 run](https://github.com/csfreitas/claudius/actions/workflows/main.yml?query=branch%3Amain).
+2. Extract the entire ZIP into a new folder and open **Claudius.exe**. Use **Locate game** to select the folder containing `c3.eng`. In beta 1, click **Check installation** before playing.
 3. For the original campaign, click **Play**. For a custom campaign, click **Add campaign** and select its `Settings.xml` or `.campaign` file. Extract ordinary campaign ZIPs first.
 4. Choose **Install or update ZIP** and open the matching translation ZIP directly. Pick **Text**, **Voice** and **Music**, click **Play**, then select the campaign in the game.
 
 The launcher starts in English. The top-right menu also offers Brazilian Portuguese and French. Use **Translations** on the campaign selection screen to change the campaign languages later.
 
-The launcher keeps a separate profile. Use **Open profile** to find it. These are development builds, so keep a backup before trying an existing save. Other platforms build the engine without the Windows manager. For gameplay help, see the [Augustus manual](res/manual/augustus_manual_en_4_0.pdf).
+The launcher keeps a separate profile. Use **Open profile** to find it. Back up your saves before trying a beta or development build. Other platforms build the engine without the Windows manager. For gameplay help, see the [Augustus manual](res/manual/augustus_manual_en_4_0.pdf).
 
 ## Translate a campaign
 
