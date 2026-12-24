@@ -1,0 +1,63 @@
+CLAUDIUS   /   Windows x64   •   EN   /   PT-BR   /   FR
+
+ENGLISH
+Extract the entire folder and run Claudius.exe. Caesar III is required.
+The top-right menu changes the launcher language. Use Locate game to select the folder containing c3.eng.
+
+1. Get the campaign separately. Extract ordinary campaign ZIPs first.
+2. Use Add campaign and select Settings.xml or a .campaign file.
+3. Use Install or update ZIP to select a matching Claudius translation ZIP as is.
+4. Choose text, voice and music. Click Play, then choose the campaign in the game.
+   Open Translations on the campaign selection screen to change languages later.
+
+Use New translation, enter a code such as fr and edit the right-hand field.
+Keep tags such as @L, @H and @G[…]. Empty fields use the original text.
+Save ZIP creates a shareable project. Reopen it with Continue from ZIP.
+Use Save and install to test. Only attach WAV files you can redistribute.
+Import XML text reads older translations from campaign.xml.
+To remove a pack, select its text language and click Remove pack.
+
+PORTUGUÊS
+Extraia a pasta inteira e abra Claudius.exe. É preciso ter o Caesar III instalado.
+Se necessário, use Localizar jogo e escolha a pasta com c3.eng.
+
+Jogar
+1. Obtenha a campanha à parte. Se for um ZIP comum, extraia primeiro.
+2. Em Adicionar campanha, escolha o Settings.xml da pasta ou o arquivo .campaign.
+3. Em Instalar ou atualizar ZIP, selecione a tradução do Claudius sem descompactar.
+4. Escolha texto, voz e música. Clique em Jogar e escolha a campanha dentro do jogo.
+   Para mudar depois, abra Traduções na tela de seleção de campanhas.
+
+Traduzir
+1. Escolha a campanha, clique em Nova tradução e informe o idioma, como fr ou pt-BR.
+2. Selecione uma linha e traduza à direita. Preserve os códigos @L, @H e @G[…].
+   Deixe em branco para manter o original. Use a busca ou Próximo pendente.
+3. Salvar ZIP cria o arquivo que você compartilha e reabre em Continuar um ZIP.
+   Salvar e instalar permite testar. Anexe somente WAVs que possa distribuir.
+   Para aproveitar textos antigos, use Importar textos XML e selecione campaign.xml.
+
+Para remover, selecione o idioma em Texto e use Remover pacote. Ao atualizar,
+o pacote anterior vai para config\packs\<campanha>\history dentro de Abrir perfil.
+O pacote deve corresponder aos textos da versão da campanha que você instalou.
+
+FRANÇAIS
+Extrayez le dossier entier et ouvrez Claudius.exe. Caesar III est requis.
+Au besoin, utilisez Choisir le jeu et indiquez le dossier contenant c3.eng.
+
+1. Obtenez la campagne séparément. Décompressez les archives ZIP ordinaires.
+2. Dans Ajouter une campagne, choisissez Settings.xml ou un fichier .campaign.
+3. Dans Installer ou mettre à jour, sélectionnez le ZIP de traduction Claudius
+   compatible avec cette campagne, sans le décompresser.
+4. Choisissez le texte, la voix et la musique. Cliquez sur Jouer puis sélectionnez
+   la campagne dans le jeu. Le bouton Traductions permet de changer les langues.
+
+Cliquez sur Nouvelle traduction, indiquez fr et traduisez dans la zone de droite.
+Gardez les codes @L, @H et @G[…]. Un champ vide conserve le texte d’origine.
+Enregistrer le ZIP crée un projet partageable. Utilisez Reprendre un ZIP pour
+continuer, ou Enregistrer et installer pour tester. Joignez uniquement des WAV
+que vous pouvez distribuer. Importer le texte XML lit les anciens fichiers
+campaign.xml. Pour retirer un pack, choisissez sa langue dans Texte et cliquez
+sur Retirer le pack.
+
+Profile / Profil    %LOCALAPPDATA%\Claudius\Profile
+Claudius • Augustus • Julius    |    LICENSE.txt    |    assets\LICENSE

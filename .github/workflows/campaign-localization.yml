@@ -2,22 +2,40 @@ name: Campaign localization tests
 
 on:
   push:
+    branches: [main]
     paths:
       - 'src/**'
       - 'ext/**'
       - 'tests/**'
+      - 'tools/claudius/**'
       - '.github/workflows/campaign-localization.yml'
   pull_request:
+    branches: [main]
     paths:
       - 'src/**'
       - 'ext/**'
       - 'tests/**'
+      - 'tools/claudius/**'
       - '.github/workflows/campaign-localization.yml'
 
 permissions:
   contents: read
 
 jobs:
+  windows-packs:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the Windows launcher and test translation packages
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $csc = & $vswhere -latest -products '*' -find 'MSBuild\Current\Bin\Roslyn\csc.exe' | Select-Object -First 1
+          if (!$csc) { throw 'Roslyn compiler missing' }
+          ./tools/claudius/build.ps1 -Output $env:RUNNER_TEMP -Csc $csc
+          ./tools/claudius/build.ps1 -Output $env:RUNNER_TEMP -Csc $csc -Tests
+          & "$env:RUNNER_TEMP/PackTests.exe"
+
   localization:
     strategy:
       fail-fast: false
