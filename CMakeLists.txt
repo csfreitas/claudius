@@ -15,6 +15,7 @@ option(DRAW_HIGHWAY_TERRAIN "Draw highway debug information." OFF)
 option(DRAW_ROAD_NETWORK_IDS "Draw road network IDs for debugging." OFF)
 option(DRAW_TILE_COORDS "Draw tile coordinates." OFF)
 option(AV1_VIDEO_SUPPORT "Enable AV1 video support." OFF)
+option(CLAUDIUS_WINDOWS_PACKAGE "Validate the bundled Windows x64 assets at startup." OFF)
 
 if(${TARGET_PLATFORM} STREQUAL "vita" AND NOT DEFINED CMAKE_TOOLCHAIN_FILE)
     if(DEFINED ENV{VITASDK})
@@ -131,13 +132,18 @@ if(IS_RELEASE_VERSION)
 elseif (EXISTS "${CMAKE_SOURCE_DIR}/.git")
     find_package(Git)
     if(Git_FOUND)
-        execute_process(
-            COMMAND git rev-list --count HEAD ^tags/v${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}
-            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
-            RESULT_VARIABLE TWEAK_RESULT
-            OUTPUT_VARIABLE PROJECT_VERSION_TWEAK
-            OUTPUT_STRIP_TRAILING_WHITESPACE
-        )
+        set(version_tag "refs/tags/v${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}.${PROJECT_VERSION_PATCH}")
+        execute_process(COMMAND git show-ref --verify --quiet "${version_tag}"
+            WORKING_DIRECTORY ${CMAKE_SOURCE_DIR} RESULT_VARIABLE TWEAK_RESULT)
+        if(TWEAK_RESULT EQUAL 0)
+            execute_process(
+                COMMAND git rev-list --count HEAD "^${version_tag}"
+                WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+                RESULT_VARIABLE TWEAK_RESULT
+                OUTPUT_VARIABLE PROJECT_VERSION_TWEAK
+                OUTPUT_STRIP_TRAILING_WHITESPACE
+            )
+        endif()
         execute_process(
             COMMAND git rev-parse --short --verify HEAD
             WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
@@ -198,6 +204,9 @@ if (NINTENDO_SWITCH)
 endif()
 
 configure_file(${PROJECT_SOURCE_DIR}/gen/version.c.in ${PROJECT_SOURCE_DIR}/src/platform/version.c)
+if(CLAUDIUS_WINDOWS_PACKAGE)
+    set(CLAUDIUS_PACKAGE_ID "Claudius package 1")
+endif()
 configure_file(${PROJECT_SOURCE_DIR}/gen/version.rc.in ${PROJECT_SOURCE_DIR}/res/version.rc)
 configure_file(${PROJECT_SOURCE_DIR}/gen/version.txt.in ${PROJECT_SOURCE_DIR}/res/version.txt)
 
@@ -914,6 +923,22 @@ elseif(${TARGET_PLATFORM} STREQUAL "ios")
     add_executable(${SHORT_NAME} MACOSX_BUNDLE ${SOURCE_FILES})
 else()
     add_executable(${SHORT_NAME} WIN32 ${SOURCE_FILES})
+endif()
+
+if(CLAUDIUS_WINDOWS_PACKAGE)
+    if(NOT MSVC OR NOT SDL_VERSION STREQUAL "2" OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+        message(FATAL_ERROR "The Claudius package requires a 64-bit MSVC SDL2 build")
+    endif()
+    set(inventory "${CMAKE_CURRENT_BINARY_DIR}/claudius_assets.inc")
+    add_custom_target(claudius_inventory
+        COMMAND ${CMAKE_COMMAND} "-DASSETS=${PROJECT_SOURCE_DIR}/res/assets" "-DOUTPUT=${inventory}"
+                -P "${PROJECT_SOURCE_DIR}/cmake/ClaudiusAssets.cmake"
+        BYPRODUCTS "${inventory}" VERBATIM)
+    add_dependencies(${SHORT_NAME} claudius_inventory)
+    target_sources(${SHORT_NAME} PRIVATE "${PROJECT_SOURCE_DIR}/src/platform/SDL2/package.c")
+    target_compile_definitions(${SHORT_NAME} PRIVATE CLAUDIUS_WINDOWS_PACKAGE)
+    target_include_directories(${SHORT_NAME} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+    target_link_libraries(${SHORT_NAME} bcrypt)
 endif()
 
 if(${TARGET_PLATFORM} STREQUAL "emscripten")

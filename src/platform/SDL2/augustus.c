@@ -1,5 +1,9 @@
 #include "SDL.h"
 
+#ifdef CLAUDIUS_WINDOWS_PACKAGE
+#include "package.h"
+#endif
+
 #include "core/config.h"
 #include "core/encoding.h"
 #include "core/file.h"
@@ -697,6 +701,11 @@ static void setup(const augustus_args *args)
 
 int main(int argc, char **argv)
 {
+#ifdef CLAUDIUS_WINDOWS_PACKAGE
+    if (argc == 2 && strcmp(argv[1], "--check-assets") == 0) {
+        return package_check_assets(1) ? 0 : 2;
+    }
+#endif
     augustus_args args;
     if (!platform_parse_arguments(argc, argv, &args)) {
 #if !defined(_WIN32) && !defined(__vita__) && !defined(__SWITCH__) && !defined(__ANDROID__) && !defined(__APPLE__)
@@ -714,9 +723,12 @@ int main(int argc, char **argv)
         return campaign_export_template(args.campaign_template, args.template_file) ? 0 : 2;
     }
 
+#ifdef CLAUDIUS_WINDOWS_PACKAGE
+    if (!package_check_assets(0)) {
+        return 2;
+    }
+#endif
     setup(&args);
-
-
 
     mouse_set_inside_window(1);
     mouse_set_window_focus(1);

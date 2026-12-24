@@ -231,6 +231,9 @@ jobs:
           ./tools/claudius/package.ps1 -Build "$PWD/build/RelWithDebInfo" -Csc $csc `
             -Sdl "$PWD/ext/SDL2/SDL2-$env:SDL_VERSION" -Mixer "$PWD/ext/SDL2/SDL2_mixer-$env:SDL_MIXER_VERSION" `
             -Destination "$PWD/deploy/Claudius-Windows-x64"
+      - name: Test missing and mismatched files in a disposable Windows package
+        if: matrix.COMPILER == 'msvc'
+        run: python tests/claudius/check_package.py deploy/Claudius-Windows-x64
       - name: Upload Claudius for Windows
         if: matrix.COMPILER == 'msvc'
         uses: actions/upload-artifact@v7
