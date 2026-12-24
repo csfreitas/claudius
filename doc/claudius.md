@@ -30,11 +30,15 @@ Use a Visual Studio Developer PowerShell with Roslyn and .NET Framework. These t
 & "$env:TEMP/PackTests.exe"
 ```
 
-To build the full package, build the x64 SDL2 engine first. Pass the folder containing `augustus.exe` and the two extracted SDL development folders to the packaging script. Choose a new destination.
+For the Windows package, configure the MSVC x64 SDL2 engine with `-DCLAUDIUS_WINDOWS_PACKAGE=ON`. Build it in Release. The engine embeds the expected asset hashes, so rebuild it after changing assets. Pass the folder containing `augustus.exe` and the two extracted SDL development folders to the packaging script. Choose a new destination.
 
 ```powershell
 ./tools/claudius/package.ps1 -Build "$PWD/build/Release" -Sdl "$PWD/ext/SDL2/SDL2-2.32.10" -Mixer "$PWD/ext/SDL2/SDL2_mixer-2.8.2" -Destination "$PWD/deploy/Claudius-Windows-x64"
+python tests/asset_references/check.py
+python tests/claudius/check_package.py deploy/Claudius-Windows-x64
 ```
+
+`Claudius.exe --check-installation` checks the package without loading a player profile. It returns 0 on success, 1 for optional file warnings and 2 for a blocking error. **Check installation** in the launcher also checks the selected Caesar III folder and campaign. Update the version and Augustus base in `tools/claudius/Installation.cs` when preparing a release.
 
 Extract the ZIP, run `Claudius.exe` and try a small translation. Check a translated message and an untranslated one. Update the pack, then remove it and check the original campaign again.
 

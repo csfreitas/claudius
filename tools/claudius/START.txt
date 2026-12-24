@@ -1,7 +1,9 @@
 CLAUDIUS   /   Windows x64   •   EN   /   PT-BR   /   FR
 
 ENGLISH
-Extract the entire folder and run Claudius.exe. Caesar III is required.
+Extract the entire ZIP into a new folder and run Claudius.exe. Caesar III is required.
+Click Check installation before playing. If the graphics do not match, extract a fresh copy.
+Keep your profile and back up existing saves before testing.
 The top-right menu changes the launcher language. Use Locate game to select the folder containing c3.eng.
 
 1. Get the campaign separately. Extract ordinary campaign ZIPs first.
@@ -18,7 +20,9 @@ Import XML text reads older translations from campaign.xml.
 To remove a pack, select its text language and click Remove pack.
 
 PORTUGUÊS
-Extraia a pasta inteira e abra Claudius.exe. É preciso ter o Caesar III instalado.
+Extraia o ZIP completo em uma pasta nova e abra Claudius.exe. É preciso ter o Caesar III instalado.
+Clique em Verificar instalação antes de jogar. Se os gráficos não conferirem, extraia outra cópia.
+Mantenha seu perfil e faça uma cópia dos jogos salvos antes de testar.
 Se necessário, use Localizar jogo e escolha a pasta com c3.eng.
 
 Jogar
@@ -41,7 +45,9 @@ o pacote anterior vai para config\packs\<campanha>\history dentro de Abrir perfi
 O pacote deve corresponder aos textos da versão da campanha que você instalou.
 
 FRANÇAIS
-Extrayez le dossier entier et ouvrez Claudius.exe. Caesar III est requis.
+Extrayez le ZIP dans un nouveau dossier et ouvrez Claudius.exe. Caesar III est requis.
+Cliquez sur Vérifier l’installation. Si les graphismes ne correspondent pas, extrayez à nouveau le ZIP.
+Gardez votre profil et faites une copie de vos sauvegardes avant de tester.
 Au besoin, utilisez Choisir le jeu et indiquez le dossier contenant c3.eng.
 
 1. Obtenez la campagne séparément. Décompressez les archives ZIP ordinaires.
