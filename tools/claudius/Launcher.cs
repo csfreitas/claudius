@@ -89,6 +89,26 @@ class ScreenForm : Form
     }
 }
 
+sealed class About : ScreenForm
+{
+    public static string Title { get { return T("Sobre", "About", "À propos"); } }
+
+    public About() : base(Title + " Claudius", 532, 237)
+    {
+        Banner(Title, 532);
+        Caption("Claudius " + Installation.Version, 26, 70, 480, 28, true);
+        Caption(T("Baseado em", "Based on", "Basé sur") + " Augustus " + Installation.BaseRevision +
+            T(" e Julius", " and Julius", " et Julius"), 26, 99, 480);
+        Caption(T("Desenvolvido com apoio do OpenAI Codex.", "Developed with help from OpenAI Codex.",
+            "Développé avec l’aide d’OpenAI Codex."), 26, 128, 480);
+        const string project = "https://github.com/csfreitas/claudius";
+        ActionButton("GitHub", 26, 178, 118, () => Process.Start(project));
+        ActionButton(T("Relatar problema", "Report a problem", "Signaler un problème"), 156, 178, 220,
+            () => Process.Start(project + "/issues/new/choose"));
+        CancelButton = ActionButton(T("Fechar", "Close", "Fermer"), 388, 178, 118, Close, true);
+    }
+}
+
 sealed class Launcher : ScreenForm
 {
     readonly ComboBox campaigns = new ComboBox();
@@ -106,6 +126,13 @@ sealed class Launcher : ScreenForm
     [STAThread]
     static void Main(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--check-installation")
+        {
+            var lines = new System.Collections.Generic.List<string>();
+            Environment.ExitCode = Installation.CheckPackage(lines);
+            Console.WriteLine(String.Join("\n", lines));
+            return;
+        }
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
         try
@@ -129,7 +156,7 @@ sealed class Launcher : ScreenForm
         catch (Exception ex) { MessageBox.Show(ex.Message, "Claudius", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
     }
 
-    public Launcher(string path, string selected) : base("Claudius", 750, 552)
+    public Launcher(string path, string selected) : base("Claudius " + Installation.Version, 750, 552)
     {
         profile = GetFullPath(path);
         bool embedded = selected != null;
@@ -153,6 +180,9 @@ sealed class Launcher : ScreenForm
             Close();
         });
         Caption("Caesar III", 26, 69, 260, 28, true);
+        var about = Place(new LinkLabel { Text = About.Title, LinkColor = Wine,
+            TextAlign = ContentAlignment.MiddleRight }, 572, 66, 152, 28);
+        about.LinkClicked += (s, e) => { using (var dialog = new About()) dialog.ShowDialog(this); };
         location = Place(new TextBox { Text = game, ReadOnly = true, TabStop = false }, 26, 101, 534);
         ActionButton(T("Localizar jogo", "Locate game", "Choisir le jeu"), 572, 96, 152, Browse).Enabled = !embedded;
         Caption(T("Campanha personalizada", "Custom campaign", "Campagne personnalisée"), 26, 139, 404, 28, true);
@@ -175,16 +205,17 @@ sealed class Launcher : ScreenForm
         create = ActionButton(T("Nova tradução", "New translation", "Nouvelle traduction"), 26, 412, 230, () => Edit(false));
         edit = ActionButton(T("Continuar um ZIP", "Continue from ZIP", "Reprendre un ZIP"), 267, 412, 230, () => Edit(true));
         import = ActionButton(T("Importar textos XML", "Import XML text", "Importer le texte XML"), 508, 412, 216, ImportText);
-        ActionButton(T("Abrir perfil", "Open profile", "Ouvrir le profil"), 224, 490, 188, () => {
+        ActionButton(T("Abrir perfil", "Open profile", "Ouvrir le profil"), 205, 490, 150, () => {
             Directory.CreateDirectory(profile);
             Process.Start(new ProcessStartInfo(profile) { UseShellExecute = true });
         });
-        if (!embedded) ActionButton(T("Criar atalho", "Desktop shortcut", "Créer un raccourci"), 26, 490, 180, () => {
+        if (!embedded) ActionButton(T("Criar atalho", "Desktop shortcut", "Créer un raccourci"), 26, 490, 168, () => {
             Setup.Shortcut();
             note.Text = T("Atalho criado na área de trabalho.", "Desktop shortcut created.", "Raccourci créé sur le bureau.");
         });
+        ActionButton(Installation.CheckLabel, 366, 490, 186, () => Installation.Show(this, game, manager));
         play = ActionButton(embedded ? T("Voltar ao jogo", "Return to game", "Retour au jeu") : T("Jogar", "Play", "Jouer"),
-            508, 490, 216, () => {
+            563, 490, 161, () => {
                 if (apply.Enabled) SaveChoices();
                 if (!embedded) new Packs(profile, "Original", game).Engine("").Dispose();
                 Close();

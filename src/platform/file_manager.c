@@ -318,6 +318,9 @@ static void set_assets_directory(void)
             snprintf(assets_directory, FILE_NAME_MAX, "%s", ASSET_DIRS[i]);
         }
         size_t offset = strlen(assets_directory);
+        if (offset + sizeof("/" ASSETS_DIR_NAME) > FILE_NAME_MAX) {
+            continue;
+        }
         offset += snprintf(&assets_directory[offset], FILE_NAME_MAX - offset, "/");
         // Special case for romfs on switch
         if (strcmp(assets_directory, "romfs:/") != 0) {

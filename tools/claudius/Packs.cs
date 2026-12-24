@@ -109,7 +109,7 @@ sealed class Packs
             return XElement.Load(reader, LoadOptions.None);
     }
 
-    static string Hash(Stream input)
+    public static string Hash(Stream input)
     {
         using (var sha = SHA256.Create())
             return BitConverter.ToString(sha.ComputeHash(input)).Replace("-", "").ToLowerInvariant();
@@ -124,7 +124,9 @@ sealed class Packs
     public Process Engine(string options)
     {
         CheckPath(Profile);
-        Require(File.Exists(Combine(Home, "augustus.exe")) && Directory.Exists(Combine(Home, "assets")) && ValidData(Data),
+        Installation.RequireBinaries();
+        Require(Directory.Exists(Combine(Home, "assets")), Installation.Repair);
+        Require(ValidData(Data),
             T("Confira a pasta do Caesar III e os arquivos do Claudius.", "Check Caesar III and Claudius files.", "Vérifiez les fichiers de Caesar III et de Claudius."));
         return Process.Start(new ProcessStartInfo(Combine(Home, "augustus.exe"),
             "--profile " + Quote(Profile) + " " + options + " " + Quote(Data)) {
