@@ -2117,7 +2117,7 @@ static building_properties properties[BUILDING_TYPE_MAX] = {
         .size = 1,
         .fire_proof = 1,
         .custom_asset.group = "Aesthetics",
-        .custom_asset.id = "Garden_Gate",
+        .custom_asset.id = "Garden_Gate_A",
         .event_data.attr = "looped_garden_gate",
         .building_model_data = {.cost = 12, .desirability_value = 0, .desirability_step = 0,
             .desirability_step_size = 0, .desirability_range = 0, .laborers = 0}
@@ -2136,7 +2136,7 @@ static building_properties properties[BUILDING_TYPE_MAX] = {
         .size = 1,
         .fire_proof = 1,
         .custom_asset.group = "Aesthetics",
-        .custom_asset.id = "Garden_Wall_C",
+        .custom_asset.id = "Garden_Wall_C_01",
         .event_data.attr = "panelled_garden_wall",
         .building_model_data = {.cost = 12, .desirability_value = 3, .desirability_step = 1,
             .desirability_step_size = -1, .desirability_range = 3, .laborers = 0}
@@ -2250,7 +2250,7 @@ static building_properties properties[BUILDING_TYPE_MAX] = {
         .sound_id = SOUND_CITY_NATIVE_DECORATION,
         .fire_proof = 1,
         .custom_asset.group = "Terrain_Maps",
-        .custom_asset.id = "Native_Monument_Central_01",
+        .custom_asset.id = "Native_L_Monument_Central_01",
         .event_data.attr = "native_monument",
         .building_model_data = {.cost = 0, .desirability_value = 15, .desirability_step = 2,
             .desirability_step_size = -2, .desirability_range = 8, .laborers = 0}

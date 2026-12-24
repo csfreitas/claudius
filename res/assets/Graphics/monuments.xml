@@ -81,7 +81,7 @@
 	<image id="City_Mint_Construction_01" width="178" height="99" isometric="true">
 		<layer group="this" image="3x3_Construction_Footprint" x="0" y="9"/>
 		<layer src="3x3_Construction_Borders" x="0" y="9"/>
-		<layer group="this" image="Construction_Part_TimberPad_Shadow" x="59" y="53"/>
+		<layer src="Construction_Part_TimberPad_Shadow" x="59" y="53"/>
 		<layer group="this" image="Construction_Part_Pillar" x="88" y="0"/>
 		<layer group="this" image="Construction_Part_Pillar" x="174" y="43"/>
 		<layer group="this" image="Construction_Part_Pillar_L" x="1" y="44"/>
@@ -462,15 +462,15 @@
 	</image>
 	<image id="Caravanserai_S_On_01" width="238" height="155">
 		<layer src="Caravanserai_ON_Base" x="47" y="55"/>
-		<layer src="Caravanserai_S_ON_01" x="79" y="37"/>
+		<layer src="Caravanserai_s_ON_01" x="79" y="37"/>
 	</image>
 	<image id="Caravanserai_S_On_02" width="238" height="155">
 		<layer src="Caravanserai_ON_Base" x="47" y="55"/>
-		<layer src="Caravanserai_S_On_02" x="79" y="37"/>
+		<layer src="Caravanserai_s_ON_02" x="79" y="37"/>
 	</image>
 	<image id="Caravanserai_S_On_03" width="238" height="155">
 		<layer src="Caravanserai_ON_Base" x="47" y="55"/>
-		<layer src="Caravanserai_S_On_03" x="79" y="37"/>
+		<layer src="Caravanserai_S_ON_03" x="79" y="37"/>
 	</image>
 	<!-- Note: Caravanserai OFF Variant for Central, Northern and Southern Climates Respectively -->
 	<image id="Caravanserai_C_OFF" width="238" height="155" isometric="true">
@@ -519,7 +519,7 @@
 	<image id="Lighthouse_Construction_01" width="178" height="99" isometric="true">
 		<layer group="this" image="3x3_Construction_Footprint" x="0" y="9"/>
 		<layer src="3x3_Construction_Borders" x="0" y="9"/>
-		<layer group="this" image="Construction_Part_TimberPad_Shadow" x="59" y="53"/>
+		<layer src="Construction_Part_TimberPad_Shadow" x="59" y="53"/>
 		<layer group="this" image="Construction_Part_Pillar" x="88" y="0"/>
 		<layer group="this" image="Construction_Part_Pillar" x="174" y="43"/>
 		<layer group="this" image="Construction_Part_Pillar_L" x="1" y="44"/>

@@ -7,6 +7,7 @@ on:
     paths:
       - 'CMakeLists.txt'
       - 'src/**'
+      - 'res/assets/**'
       - 'ext/**'
       - 'tests/**'
       - 'tools/claudius/**'
@@ -16,6 +17,7 @@ on:
     paths:
       - 'CMakeLists.txt'
       - 'src/**'
+      - 'res/assets/**'
       - 'ext/**'
       - 'tests/**'
       - 'tools/claudius/**'
@@ -29,6 +31,8 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v7
+      - name: Check startup image references
+        run: python tests/asset_references/check.py
       - name: Build the Windows launcher and test translation packages
         shell: pwsh
         run: |
