@@ -623,6 +623,28 @@ static void actions_load_state(buffer *buf, int is_new_version)
     }
 }
 
+// These three arrays reserve ID 0 in memory. Only IDs starting at 1 are written.
+static unsigned int saved_entry_count(unsigned int size)
+{
+    return size ? size - 1 : 0;
+}
+
+static int read_entry_id(buffer *buf, size_t index, size_t count, const char *error)
+{
+    unsigned int id = buffer_read_u32(buf);
+    if (id == index + 1) {
+        return 1;
+    }
+    // Older saves counted ID 0 but left the last slot unwritten. Check the ID
+    // before advancing the array so that the next new entry keeps its real ID.
+    if (index + 1 == count && !buf->overflow) {
+        log_info("Skipping invalid final record (possible legacy padding)", error, 0);
+    } else {
+        log_error(error, 0, 0);
+    }
+    return 0;
+}
+
 static void formulas_save_state(buffer *buf)
 {
     int struct_size =
@@ -631,7 +653,7 @@ static void formulas_save_state(buffer *buf)
         + sizeof(int32_t)             // evaluation
         + sizeof(uint8_t) * 2         // is_static + is_error
         + sizeof(int32_t) * 2;        // min_evaluation + max_evaluation
-    buffer_init_dynamic_array(buf, scenario_formulas.size, struct_size);
+    buffer_init_dynamic_array(buf, saved_entry_count(scenario_formulas.size), struct_size);
 
     scenario_formula_t *formula;
 
@@ -651,7 +673,7 @@ static void formulas_save_state(buffer *buf)
 
 static void formulas_load_state(buffer *buf)
 {
-    size_t array_size = buffer_load_dynamic_array(buf);
+    unsigned int array_size = (unsigned int) buffer_load_dynamic_array(buf);
 
     if (!array_init(scenario_formulas, SCENARIO_FORMULAS_SIZE_STEP, new_formula, 0) ||
         !array_expand(scenario_formulas, array_size)) {
@@ -661,13 +683,10 @@ static void formulas_load_state(buffer *buf)
     array_advance(scenario_formulas); // Advance once to skip index 0, which is reserved for invalid formulas
 
     for (size_t i = 0; i < array_size; ++i) {
-        scenario_formula_t *formula = array_advance(scenario_formulas);
-
-        unsigned int id = buffer_read_u32(buf);
-        if (id != formula->id) {
-            log_error("Formula ID mismatch during loading. Something has gone wrong.", 0, 0);
+        if (!read_entry_id(buf, i, array_size, "Formula ID mismatch during loading")) {
             return;
         }
+        scenario_formula_t *formula = array_advance(scenario_formulas);
 
         buffer_read_raw(buf, formula->formatted_calculation, MAX_FORMULA_LENGTH);
         formula->formatted_calculation[MAX_FORMULA_LENGTH - 1] = '\0'; // ensure safety
@@ -684,7 +703,7 @@ static void texts_save_state(buffer *buf)
     int struct_size =
         sizeof(uint32_t)                              // id
         + sizeof(uint8_t) * MAX_SCENARIO_TEXT_LENGTH; // text
-    buffer_init_dynamic_array(buf, scenario_texts.size, struct_size);
+    buffer_init_dynamic_array(buf, saved_entry_count(scenario_texts.size), struct_size);
 
     scenario_text_t *text;
 
@@ -699,7 +718,7 @@ static void texts_save_state(buffer *buf)
 
 static void texts_load_state(buffer *buf)
 {
-    size_t array_size = buffer_load_dynamic_array(buf);
+    unsigned int array_size = (unsigned int) buffer_load_dynamic_array(buf);
 
     if (!array_init(scenario_texts, SCENARIO_TEXTS_SIZE_STEP, new_text, 0) ||
         !array_expand(scenario_texts, array_size)) {
@@ -709,13 +728,10 @@ static void texts_load_state(buffer *buf)
     array_advance(scenario_texts); // Advance once to skip index 0, which is reserved for invalid texts
 
     for (size_t i = 0; i < array_size; ++i) {
-        scenario_text_t *text = array_advance(scenario_texts);
-
-        unsigned int id = buffer_read_u32(buf);
-        if (id != text->id) {
-            log_error("Text ID mismatch during loading. Something has gone wrong.", 0, 0);
+        if (!read_entry_id(buf, i, array_size, "Text ID mismatch during loading")) {
             return;
         }
+        scenario_text_t *text = array_advance(scenario_texts);
 
         buffer_read_raw(buf, text->text, MAX_SCENARIO_TEXT_LENGTH);
         text->text[MAX_SCENARIO_TEXT_LENGTH - 1] = '\0'; // ensure safety
@@ -729,7 +745,7 @@ static void decisions_save_state(buffer *buf)
         + sizeof(uint8_t)                             // decision taken
         + sizeof(int32_t)                             // timer
         + sizeof(uint32_t) * DECISION_MAX;            // scenario_text_ids
-    buffer_init_dynamic_array(buf, scenario_decisions.size, struct_size);
+    buffer_init_dynamic_array(buf, saved_entry_count(scenario_decisions.size), struct_size);
 
     scenario_decision_t *decision;
 
@@ -748,7 +764,7 @@ static void decisions_save_state(buffer *buf)
 
 static void decisions_load_state(buffer *buf)
 {
-    size_t array_size = buffer_load_dynamic_array(buf);
+    unsigned int array_size = (unsigned int) buffer_load_dynamic_array(buf);
 
     if (!array_init(scenario_decisions, SCENARIO_DECISIONS_SIZE_STEP, new_decision, 0) ||
         !array_expand(scenario_decisions, array_size)) {
@@ -758,13 +774,10 @@ static void decisions_load_state(buffer *buf)
     array_advance(scenario_decisions); // Advance once to skip index 0, which is reserved for invalid decisions
 
     for (size_t i = 0; i < array_size; ++i) {
-        scenario_decision_t *decision = array_advance(scenario_decisions);
-
-        unsigned int id = buffer_read_u32(buf);
-        if (id != decision->id) {
-            log_error("Decision ID mismatch during loading. Something has gone wrong.", 0, 0);
+        if (!read_entry_id(buf, i, array_size, "Decision ID mismatch during loading")) {
             return;
         }
+        scenario_decision_t *decision = array_advance(scenario_decisions);
 
         decision->decision = buffer_read_u8(buf);
         decision->time_left = buffer_read_i32(buf);

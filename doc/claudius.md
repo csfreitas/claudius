@@ -19,7 +19,7 @@ cmake --build build-metadata --config Debug
 ctest --test-dir build-metadata -C Debug --output-on-failure
 ```
 
-Use a separate build folder for each of `custom_messages_localization`, `empire_localization`, `xml_parser_depth` and `triumphal_arch`. CI runs all five suites in Debug and Release on Windows and Linux.
+Use a separate build folder for each of `custom_messages_localization`, `empire_localization`, `xml_parser_depth`, `scenario_event_state` and `triumphal_arch`. CI runs all six suites in Debug and Release on Windows and Linux.
 
 ## Windows manager
 

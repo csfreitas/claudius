@@ -76,6 +76,12 @@ jobs:
         run: cmake --build build-xml-depth-tests --config ${{ matrix.configuration }}
       - name: Run XML depth tests
         run: ctest --test-dir build-xml-depth-tests -C ${{ matrix.configuration }} --output-on-failure
+      - name: Configure scenario save tests
+        run: cmake -S tests/scenario_event_state -B build-event-tests -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+      - name: Build scenario save tests
+        run: cmake --build build-event-tests --config ${{ matrix.configuration }}
+      - name: Run scenario save tests
+        run: ctest --test-dir build-event-tests -C ${{ matrix.configuration }} --output-on-failure
       - name: Configure triumphal arch tests
         run: cmake -S tests/triumphal_arch -B build-arch-tests -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
       - name: Build triumphal arch tests
