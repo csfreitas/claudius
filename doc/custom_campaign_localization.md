@@ -2,6 +2,22 @@
 
 Custom campaigns may provide optional language overlays for their custom messages and campaign/mission display metadata. Claudius also supports separate localized speech and music companions. Original campaign and scenario files remain canonical and are not modified when an overlay is loaded.
 
+## Make a translation in the Windows manager
+
+1. Open **Claudius.exe**, choose **Add campaign** and select the source campaign's `Settings.xml` or `.campaign` file.
+2. Select **New translation** and enter a language code such as `fr` or `pt-BR`. For an existing XML translation, choose **Import XML text** and open its `campaign.xml`.
+3. Select a row and type the translation on the right. Keep formatting codes such as `@L`, `@H` and `@G[…]`. Empty rows use the original content. Use **Next untranslated** to find the next gap.
+4. **Save and install** lets you test a partial translation. **Save ZIP** creates a shareable pack. Only include WAV files you have permission to distribute.
+5. To keep working, select the same campaign and choose **Continue from ZIP**. Share the ZIP with the campaign name and version. Changes to the source text can make an older pack incompatible.
+
+## Manage installed packs
+
+Choose **Install or update ZIP** and select the translation ZIP without extracting it. Set **Text**, **Voice** and **Music** independently. For example, choose French text, Portuguese voice and original music. Click **Apply languages**.
+
+To uninstall a pack, select its language under **Text** and use **Remove pack**. Use **Open profile** to find the active profile, normally `%LOCALAPPDATA%\Claudius\Profile`. The manager keeps previous versions under `config/packs/<campaign>/history` and active translations under `config/packs/<campaign>/localization`.
+
+The following sections document the XML files used by the engine. The editor generates them when installing a pack.
+
 ## Package structure
 
 For a scenario named `RC01 Ostia.mapx` and a selected language directory named `pt-br`, Augustus looks for:
@@ -149,7 +165,7 @@ Example:
 
 Only `speech` and `background_music` are supported in the first version. For consistent behavior on Windows, Linux, and macOS, filenames must use printable ASCII characters and be simple file names without directories, drive prefixes, path traversal, leading or trailing spaces, or platform-reserved characters (`<`, `>`, `:`, `"`, `/`, `\\`, `|`, `?`, `*`). Missing entries and missing localized files fall back independently to the canonical media. A malformed media companion is ignored without discarding a valid text overlay.
 
-Media companions depend on a matching text overlay. They are held separately in memory, are not serialized into save games, and are not exported into the canonical custom message XML.
+With **Follow text**, media companions use the language of the valid text overlay. Choosing a specific voice or music language loads that channel independently, even with original text. **Original** disables translation for the selected channel. Media choices stay out of save games and the original custom message XML.
 
 ## Imperial map city names
 

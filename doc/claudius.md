@@ -1,97 +1,45 @@
-# Claudius integration
+# Building and maintaining Claudius
 
-Claudius is an independently maintained integration branch of
-[Augustus](https://github.com/Keriew/augustus), itself based on Julius.
-The project retains upstream attribution and the license in `LICENSE.txt`.
-It requires the user's Caesar III game data; this branch does not bundle
-proprietary game files, campaign packages, or translated audio assets.
+Clone the repository with its video dependencies.
 
-## Initial composition — 2026-09-11
+```sh
+git clone --recurse-submodules https://github.com/csfreitas/claudius.git
+cd claudius
+```
 
-Base: Augustus `95e120d80babd55e93a6e5d755a4971ddbb4b2a5`.
+## Engine and tests
 
-| Feature | Source | Integration |
-| --- | --- | --- |
-| Custom campaign message localization | PR #1893, `cbb7b795` | Inherited through the media branch |
-| Localized campaign media and safe fanfare-to-speech cancellation | `feature/custom-campaign-localized-media-overlays`, `c14f509b` | Integration base |
-| SDL2/SDL3 audio buffer ownership | PR #1908, `b05dacdb` | Ownership fix inherited from media; missing SDL3 channel cleanup on shutdown added to match the full PR |
-| Brazilian Portuguese font asset layout | PR #1906, `366e29b7` | Applied on top of media |
-| Content-aware UI layout | PR #1907, `c5e1c625` | Applied on top of media and fonts |
+See the [engine build instructions](BUILDING.md) and the [build workflow](../.github/workflows/main.yml) for platform dependencies. The engine keeps the upstream executable name, `augustus`.
 
-Campaign localization and responsive layout remain language-agnostic.
-Font asset detection supports the Brazilian game assets without requiring them
-for other installations. Text and media retain their canonical fallbacks.
-See [campaign localization](custom_campaign_localization.md) for package details.
+Each test suite builds independently. For example, run these commands from the repository root.
 
-## Campaign metadata integration — 2026-09-19
+```sh
+cmake -S tests/campaign_localization -B build-metadata -DCMAKE_BUILD_TYPE=Debug
+cmake --build build-metadata --config Debug
+ctest --test-dir build-metadata -C Debug --output-on-failure
+```
 
-The local continuation of Augustus PR #1893 adds display-only campaign names
-and descriptions, mission titles, and scenario names/descriptions through
-`localization/<locale>/campaign.xml`. The campaign picker also displays localized
-names in its left list without changing the active campaign or saved progress.
-The original filenames and campaign identity remain canonical.
+Use a separate build folder for each of `custom_messages_localization`, `empire_localization`, `xml_parser_depth` and `triumphal_arch`. CI runs all five suites in Debug and Release on Windows and Linux.
 
-This integration preserves Claudius media overlays, font handling and responsive
-dialogs. Text and metadata share locale resolution; media companions stay bound
-to the exact locale that provided the valid message overlay. No campaign
-translations or audio assets are bundled by this change.
+## Windows manager
 
-The accepted upstream XML cleanup fix from PR #1921 (`277fabe7`) is included.
-It fixes pending text cleanup on parser reset/free; it is independent of the
-metadata feature. The existing SDL3 music fix from PR #1920 remains unchanged.
+Use a Visual Studio Developer PowerShell with Roslyn and .NET Framework. These tests use synthetic data and run without Caesar III.
 
-Standalone folder/ZIP suites cover metadata and previews (106 cases, 824 checks)
-and message/media lookup (110 cases, 1148 checks). See the
-[metadata test guide](../tests/campaign_localization/README.md) and
-[message/media test guide](../tests/custom_messages_localization/README.md).
-These tests do not establish visual quality, audio playback, save serialization
-or full gameplay compatibility. Integrated campaign content, empire city-name
-localization, package/installer work and final mission QA remain separate gates.
+```powershell
+./tools/claudius/build.ps1 -Output $env:TEMP -Tests
+& "$env:TEMP/PackTests.exe"
+```
 
-## Branch policy
+To build the full package, build the x64 SDL2 engine first. Pass the folder containing `augustus.exe` and the two extracted SDL development folders to the packaging script. Choose a new destination.
 
-- `master` tracks Augustus upstream without Claudius-specific changes.
-- Feature/PR branches stay independent and reviewable upstream.
-- `claudius` contains the integrated feature stack and Claudius documentation/CI.
-- Diagnostic and historical QA branches are not release sources.
-- Approval of an upstream PR is not required to integrate a validated feature
-  into Claudius. Continue responding to upstream reviews separately.
+```powershell
+./tools/claudius/package.ps1 -Build "$PWD/build/Release" -Sdl "$PWD/ext/SDL2/SDL2-2.32.10" -Mixer "$PWD/ext/SDL2/SDL2_mixer-2.8.2" -Destination "$PWD/deploy/Claudius-Windows-x64"
+```
 
-Before updating, inspect local modifications and remote branch changes, fetch
-upstream, and preserve a local backup reference of the current integration.
-Rebase `claudius` onto the current upstream `master`; do not use Sync fork or
-create merge commits on this branch. Resolve overlaps by preserving the intended
-feature behavior. When a feature lands upstream, compare implementations before
-dropping duplicate patches, including features that upstream squash-merges.
-Use an explicit `--force-with-lease` expectation when publishing rewritten history.
+Extract the ZIP, run `Claudius.exe` and try a small translation. Check a translated message and an untranslated one. Update the pack, then remove it and check the original campaign again.
 
-Check the resulting patch series, build results, and affected runtime behavior
-after each update. A clean rebase is not proof of functional compatibility.
+## Repository roles
 
-## Validation and delivery gates
-
-1. Build the integrated branch using the inherited platform matrix, including
-   SDL2 and SDL3, and run CodeQL on `claudius`.
-2. Validate campaign text/media fallback, missing or invalid companions,
-   closing messages during fanfares, glyph rendering, and long dialog text.
-   Cover directory and `.campaign` layouts and `.mapx`/`.svx` scenarios.
-3. Validate campaign metadata in the integrated candidate and prepare its
-   package/installer. Validate Steam, GOG, and CD-ROM installations actually
-   available for testing; do not claim untested distribution coverage.
-4. Deliver one playable candidate before requesting the user's detailed
-   translation QA across the 20 Reconquered missions.
-5. Apply final fixes and publish a stable release only after those gates pass.
-
-The initial branch creation is not a stable release or a completed runtime QA.
-The first integrated build is tracked in
-[GitHub Actions run 34562410079](https://github.com/csfreitas/augustus/actions/runs/34562410079).
-CodeQL has been enabled for this fork and is configured to analyze pushes to
-`claudius`. Check completed run results before distributing a candidate.
-CI artifacts are development builds. They retain upstream binary names and
-settings paths for now; isolate the user directory when testing.
-Do not point Claudius users to upstream downloads as if they contained these changes.
-
-Future releases should use immutable `claudius-v...` tags and clearly identify
-the upstream base, included patches, and tested platforms. Never rewrite a
-published release tag when rebasing the development branch. Keep localized
-campaign content separately packaged and document its compatible engine version.
+- [Claudius](https://github.com/csfreitas/claudius) keeps the manager, engine changes, regression tests and CI together on `main`. Use short-lived `feature/*` and `fix/*` branches for contributions.
+- Bring [Augustus](https://github.com/Keriew/augustus) updates into a temporary `sync/*` branch from `main`. Merge upstream `master` there, verify the features and tests, then advance `main` without rewriting published history.
+- The [Augustus fork](https://github.com/csfreitas/augustus) tracks upstream on `master`. Prepare each upstream contribution on a fresh branch from that base. Transfer only the relevant implementation and describe the validation. Keep Claudius-specific tests, workflows and tools here.

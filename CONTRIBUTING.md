@@ -1,11 +1,18 @@
-# Contributing
+# Contributing to Claudius
 
-When contributing to this repository, please first discuss the change you wish to make via issue,
-Gitter, or any other method with the owner of this repository before opening a pull request.
+You can help by trying a campaign, sharing a translation, or fixing a bug. You don't need to know C to get started.
 
-## Aim of the project
+## Players and translators
 
-The aim of Julius is to re-create the exact same logic that the original Caesar 3 uses, with full savegame compatibility, but with some small user interface enhancements, like widescreen support. The same logic also means that any gameplay bugs present in Caesar 3 will also be present in Julius.
-It is meant as a drop-in replacement for Caesar 3, with the same look and feel, so there will be no major UI changes.
+- [Report a bug](https://github.com/csfreitas/claudius/issues/new/choose) with your build, operating system, steps, and what you expected to happen. For a translation problem, include the campaign version and language settings.
+- [Start a translation](doc/custom_campaign_localization.md) in the Windows manager. Try it in the game and share the ZIP with the campaign name, version and language. Only share material you have permission to distribute.
+- For a new feature, describe what you want to do in the game. A small example or screenshot helps.
 
-Later on there may be an 'enhanced' edition with new features, but for now any pull requests which change the game logic or alter the UI in a major way will be declined.
+## Code changes
+
+1. Fork this repository and clone your fork with `git clone --recurse-submodules https://github.com/YOUR-USERNAME/claudius.git`. Start a short branch such as `fix/campaign-list` or `feature/translation-search` from `main`.
+2. Keep each change focused. The engine is in `src/` (C) and the Windows manager is in `tools/claudius/` (C#). See the [build and test notes](doc/claudius.md).
+3. Run the relevant tests. Include a regression test for a bug when possible. For interface changes, check long translations and include a screenshot.
+4. Open a pull request against `csfreitas/claudius:main`. In English, explain what changed, how to try it and what you tested. Mention any untested platforms.
+
+Keep personal paths, game data, private saves and third-party campaign files out of the repository. Use small, original examples for tests.
