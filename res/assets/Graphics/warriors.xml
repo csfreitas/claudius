@@ -779,11 +779,11 @@
 	</image>
 	<image id="catapult_fr_nw_06" width="80" height="80">
 		<layer group="this" image="catapult_fr_nw_03"/>
-		<layer group="this" image="catapult_fr_n_06_rock"/>
+		<layer src="catapult_fr_n_06_rock" x="48" y="30"/>
 	</image>
 	<image id="catapult_fr_nw_07" width="80" height="80">
 		<layer group="this" image="catapult_fr_nw_02"/>
-		<layer group="this" image="catapult_fr_n_07_rock"/>
+		<layer src="catapult_fr_n_07_rock" x="39" y="17"/>
 	</image>
 	<image id="catapult_fr_nw_08" width="80" height="80">
 		<layer group="this" image="catapult_nw_01"/>
