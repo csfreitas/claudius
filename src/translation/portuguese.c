@@ -1604,6 +1604,7 @@ static translation_string all_strings[] = {
     {TR_WINDOW_MISSION_LIST_SCENARIOS, "cenários"},
     {TR_WINDOW_ORIGINAL_CAMPAIGN_DESC, "A campanha original de Caesar 3, de 1998, em toda a sua antiga glória."},
     {TR_WINDOW_ORIGINAL_CAMPAIGN_NAME, "Campanha original" },
+    {TR_CAMPAIGN_TRANSLATIONS, "Traduções"},
     {TR_WINDOW_SELECT_CAMPAIGN, "Selecionar campanha" },
     {TR_BUILDING_CARAVANSERAI_FOOD_SHORTAGE, "Neste Caravançará há trabalhadores e comida, mas os estoques estão muito baixos par abastecer as caravanas." },
     {TR_BUILDING_LATRINES, "Latrinas"},

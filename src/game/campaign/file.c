@@ -4,10 +4,13 @@
 
 #include "zip/zip.h"
 
+#include <string.h>
+
 #define CAMPAIGNS_PREFIX_SIZE sizeof(CAMPAIGNS_DIRECTORY)
 
 static struct {
     int is_folder;
+    char name[FILE_NAME_MAX];
     char file_name[FILE_NAME_MAX];
     int file_name_offset;
     struct {
@@ -16,11 +19,32 @@ static struct {
     } zip;
 } data;
 
+// Managed packs live outside both campaign folders and .campaign archives.
+static const char *pack_file(const char *name, const char *file)
+{
+    if (!*name || !strcmp(name, ".") || !strcmp(name, "..") || strpbrk(name, "/\\:") ||
+        *file == '/' || strpbrk(file, "\\:") || strstr(file, "../") || strstr(file, "/..")) {
+        return 0;
+    }
+    static char path[FILE_NAME_MAX];
+    int n = snprintf(path, sizeof(path), "packs/%s/%s", name, file);
+    return n > 0 && n < FILE_NAME_MAX ? dir_get_file_at_location(path, PATH_LOCATION_CONFIG) : 0;
+}
+
+static const char *overlay(const char *name, const char *file)
+{
+    return strncmp(file, "localization/", 13) == 0 ? pack_file(name, file) : 0;
+}
+
 int campaign_file_exists(const char *filename)
 {
+    if (overlay(data.name, filename)) {
+        return 1;
+    }
     if (data.is_folder) {
-        snprintf(&data.file_name[data.file_name_offset], FILE_NAME_MAX - data.file_name_offset, "/%s", filename);
-        return dir_get_file_at_location(data.file_name, PATH_LOCATION_CAMPAIGN) != 0;
+        int remaining = FILE_NAME_MAX - data.file_name_offset;
+        int n = snprintf(&data.file_name[data.file_name_offset], remaining, "/%s", filename);
+        return n > 0 && n < remaining && dir_get_file_at_location(data.file_name, PATH_LOCATION_CAMPAIGN) != 0;
     }
     int close_at_end = data.zip.parser == 0;
     if (!campaign_file_open_zip()) {
@@ -34,10 +58,9 @@ int campaign_file_exists(const char *filename)
     return has_file;
 }
 
-static void *load_file_at_path(const char *path, size_t *length)
+static void *load_file(const char *filename, size_t *length)
 {
     *length = 0;
-    const char *filename = dir_get_file_at_location(path, PATH_LOCATION_CAMPAIGN);
     FILE *stream = filename ? file_open(filename, "rb") : 0;
     if (!stream) {
         return 0;
@@ -64,6 +87,11 @@ static void *load_file_at_path(const char *path, size_t *length)
     }
     *length = size;
     return buffer;
+}
+
+static void *load_file_at_path(const char *path, size_t *length)
+{
+    return load_file(dir_get_file_at_location(path, PATH_LOCATION_CAMPAIGN), length);
 }
 
 static void *load_zip_entry(struct zip_t *zip, const char *file, size_t *length)
@@ -120,6 +148,26 @@ struct campaign_file_reader {
     struct zip_t *zip;
 };
 
+campaign_languages campaign_file_languages(campaign_file_reader *reader)
+{
+    campaign_languages langs = { 0 };
+    const char *file = pack_file(reader ? reader->name : data.name, "languages.txt");
+    FILE *fp = file ? file_open(file, "rb") : 0;
+    if (fp) {
+        char line[128];
+        if (fgets(line, sizeof(line), fp)) {
+            campaign_languages parsed = { 0 };
+            char extra;
+            if (sscanf(line, "%31[a-zA-Z0-9_*-] %31[a-zA-Z0-9_*-] %31[a-zA-Z0-9_*-] %c",
+                parsed.text, parsed.speech, parsed.music, &extra) == 3) {
+                langs = parsed;
+            }
+        }
+        file_close(fp);
+    }
+    return langs;
+}
+
 campaign_file_reader *campaign_file_reader_open(const char *campaign_name)
 {
     if (!campaign_name || !*campaign_name || strlen(campaign_name) >= FILE_NAME_MAX) {
@@ -163,6 +211,10 @@ void *campaign_file_reader_load(campaign_file_reader *reader, const char *file, 
     if (!reader || !file || !*file) {
         return 0;
     }
+    const char *external = overlay(reader->name, file);
+    if (external) {
+        return load_file(external, length);
+    }
     if (!reader->is_folder) {
         return load_zip_entry(reader->zip, file, length);
     }
@@ -175,6 +227,9 @@ int campaign_file_reader_exists(campaign_file_reader *reader, const char *file)
 {
     if (!reader || !file || !*file) {
         return 0;
+    }
+    if (overlay(reader->name, file)) {
+        return 1;
     }
     if (reader->is_folder) {
         char path[FILE_NAME_MAX];
@@ -191,12 +246,20 @@ int campaign_file_reader_exists(campaign_file_reader *reader, const char *file)
 
 void *campaign_file_load(const char *file, size_t *length)
 {
+    const char *external = overlay(data.name, file);
+    if (external) {
+        return load_file(external, length);
+    }
     return data.is_folder ? load_file_from_folder(file, length) : load_file_from_zip(file, length);
 }
 
 void campaign_file_set_path(const char *path)
 {
     campaign_file_close_zip();
+    if (path && strlen(path) >= FILE_NAME_MAX) {
+        path = 0;
+    }
+    snprintf(data.name, sizeof(data.name), "%s", path ? path : "");
     if (path && path[0]) {
         data.is_folder = !file_has_extension(path, "campaign");
         data.file_name_offset = snprintf(data.file_name, FILE_NAME_MAX, "%s", path);

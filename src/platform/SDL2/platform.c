@@ -1,4 +1,5 @@
 #include "platform/platform.h"
+#include "platform/prefs.h"
 
 #include "game/system.h"
 #include "platform/emscripten/emscripten.h"
@@ -124,6 +125,9 @@ const char *platform_get_logging_path(void)
 
 const char *platform_get_pref_path(void)
 {
+    if (pref_profile_path()) {
+        return pref_profile_path();
+    }
 #if SDL_VERSION_ATLEAST(2, 0, 1)
     static const char *pref_path;
     if (!pref_path && platform_sdl_version_at_least(2, 0, 1)) {

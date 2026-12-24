@@ -4,6 +4,9 @@
 #include "core/buffer.h"
 #include "scenario/data.h"
 
+// Only for the standalone translation export process.
+int game_file_io_load_translation_source(buffer *buf, int save);
+
 typedef enum {
     SAVEGAME_FROM_CUSTOM_SCENARIO = 0,
     SAVEGAME_FROM_ORIGINAL_CAMPAIGN = 1,

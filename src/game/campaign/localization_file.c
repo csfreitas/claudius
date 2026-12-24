@@ -246,7 +246,12 @@ void *campaign_localization_load_file_from(campaign_file_reader *reader, const c
 {
     *resolved_language = 0;
     *size = 0;
-    const char *language = config_get_string(CONFIG_STRING_UI_LANGUAGE_DIR);
+    campaign_languages languages = campaign_file_languages(reader);
+    if (strcmp(languages.text, "-") == 0) {
+        return 0;
+    }
+    const char *language = *languages.text && strcmp(languages.text, "*") != 0 ?
+        languages.text : config_get_string(CONFIG_STRING_UI_LANGUAGE_DIR);
     if (language && *language && !is_valid_language_directory(language)) {
         log_error("Invalid campaign localization directory", language, 0);
         return 0;

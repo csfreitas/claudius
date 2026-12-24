@@ -66,6 +66,9 @@ int platform_parse_arguments(int argc, char **argv, augustus_args *output_args)
 
     // Set sensible defaults
     output_args->data_directory = 0;
+    output_args->profile = 0;
+    output_args->campaign_template = 0;
+    output_args->template_file = 0;
     output_args->display_scale_percentage = 0;
     output_args->cursor_scale_percentage = 0;
     output_args->force_windowed = 0;
@@ -118,6 +121,15 @@ int platform_parse_arguments(int argc, char **argv, augustus_args *output_args)
                 print_log(DISPLAY_ID_ERROR_MESSAGE);
                 ok = 0;
             }
+        } else if (strcmp(argv[i], "--profile") == 0) {
+            output_args->profile = i + 1 < argc ? argv[++i] : "";
+        } else if (strcmp(argv[i], "--campaign-template") == 0) {
+            if (i + 2 >= argc) {
+                output_args->profile = "";
+                return 0;
+            }
+            output_args->campaign_template = argv[++i];
+            output_args->template_file = argv[++i];
         } else if (strcmp(argv[i], "--windowed") == 0) {
             output_args->force_windowed = 1;
         } else if (strcmp(argv[i], "--asset-previewer") == 0) {
@@ -153,6 +165,10 @@ int platform_parse_arguments(int argc, char **argv, augustus_args *output_args)
         print_log("          Scales the display by a factor of NUMBER. Number can be between 0.5 and 5");
         print_log("--cursor-scale NUMBER");
         print_log("          Scales the mouse cursor by a factor of NUMBER. Number can be 1, 1.5 or 2");
+        print_log("--profile ABSOLUTE_DIRECTORY");
+        print_log("          Use a separate Claudius profile for this session");
+        print_log("--campaign-template CAMPAIGN OUTPUT");
+        print_log("          Export source strings for a custom campaign in this profile");
         print_log("--windowed");
         print_log("          Forces the game to start in windowed mode");
         print_log("--fullscreen");

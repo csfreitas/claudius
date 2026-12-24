@@ -1726,6 +1726,56 @@ static int get_savegame_versions(FILE *fp, savegame_version_t *save_version, res
     return 1;
 }
 
+// Decode only the campaign strings and custom city names. Do not start a
+// mission, restore player state or run scenario events while exporting.
+int game_file_io_load_translation_source(buffer *buf, int save)
+{
+    custom_messages_clear_all();
+    empire_object_clear();
+    if (save) {
+        savegame_version_t version;
+        resource_version_t resources;
+        if (!get_savegame_versions_from_buffer(buf, &version, &resources) ||
+            version > SAVE_GAME_CURRENT_VERSION || resources > RESOURCE_CURRENT_VERSION) {
+            return 0;
+        }
+        resource_set_mapping(resources);
+        init_savegame_data(version);
+        if (!savegame_read_from_buffer(buf, version)) {
+            clear_savegame_pieces();
+            return 0;
+        }
+        savegame_state *state = &savegame_data.state;
+        scenario_version_t scenario = save_version_to_scenario_version(version, state->scenario_version);
+        if (scenario > SCENARIO_LAST_NO_CUSTOM_MESSAGES) {
+            message_media_text_blob_load_state(state->message_media_text_blob, state->message_media_metadata);
+            custom_messages_load_state(state->custom_messages, state->custom_media);
+        }
+        if (version > SAVE_GAME_LAST_UNVERSIONED_SCENARIOS) {
+            empire_object_load(state->custom_empire, scenario);
+        }
+        clear_savegame_pieces();
+    } else {
+        if (!load_scenario_from_buffer(buf)) {
+            clear_scenario_pieces();
+            return 0;
+        }
+        scenario_state *state = &scenario_data.state;
+        scenario_version_t version = scenario_data.version;
+        resource_set_mapping(version > SCENARIO_LAST_NO_STATIC_RESOURCES ?
+            buffer_read_u32(state->resource_version) : RESOURCE_ORIGINAL_VERSION);
+        if (version > SCENARIO_LAST_NO_CUSTOM_MESSAGES) {
+            message_media_text_blob_load_state(state->message_media_text_blob, state->message_media_metadata);
+            custom_messages_load_state(state->custom_messages, state->custom_media);
+        }
+        if (version > SCENARIO_LAST_UNVERSIONED) {
+            empire_object_load(state->empire, version);
+        }
+        clear_scenario_pieces();
+    }
+    return 1;
+}
+
 int game_file_io_read_save_game_from_buffer(buffer *buf)
 {
     int result = 0;

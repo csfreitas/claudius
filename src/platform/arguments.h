@@ -3,6 +3,9 @@
 
 typedef struct {
     const char *data_directory;
+    const char *profile;
+    const char *campaign_template;
+    const char *template_file;
     int display_scale_percentage;
     int cursor_scale_percentage;
     int force_windowed;

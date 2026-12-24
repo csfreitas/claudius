@@ -38,7 +38,10 @@ static struct {
     int message_count;
     int current_message_id;
     int success;
-    char active_language[FILE_NAME_MAX];
+    char speech_language[FILE_NAME_MAX];
+    char music_language[FILE_NAME_MAX];
+    int read_speech;
+    int read_music;
 } data;
 
 static int xml_start_localization(void);
@@ -90,10 +93,14 @@ static void clear_localized_media(void)
         return;
     }
     for (int i = 0; i <= data.message_count; i++) {
-        free(data.messages[i].speech);
-        free(data.messages[i].background_music);
-        data.messages[i].speech = 0;
-        data.messages[i].background_music = 0;
+        if (data.read_speech) {
+            free(data.messages[i].speech);
+            data.messages[i].speech = 0;
+        }
+        if (data.read_music) {
+            free(data.messages[i].background_music);
+            data.messages[i].background_music = 0;
+        }
     }
 }
 
@@ -282,7 +289,7 @@ static int xml_start_speech(void)
     if (!data.current_message_id) {
         return 1;
     }
-    return replace_media_filename(&data.messages[data.current_message_id].speech,
+    return !data.read_speech || replace_media_filename(&data.messages[data.current_message_id].speech,
         "Invalid or duplicate localized speech filename");
 }
 
@@ -291,7 +298,7 @@ static int xml_start_media_background_music(void)
     if (!data.current_message_id) {
         return 1;
     }
-    return replace_media_filename(&data.messages[data.current_message_id].background_music,
+    return !data.read_music || replace_media_filename(&data.messages[data.current_message_id].background_music,
         "Invalid or duplicate localized background music filename");
 }
 
@@ -348,6 +355,37 @@ static char *load_media_localization_file(const char *language, const char *scen
     return campaign_file_load(path, xml_size);
 }
 
+static const char *media_language(const char *choice, const char *text_language)
+{
+    if (!*choice || !strcmp(choice, "*")) {
+        return text_language;
+    }
+    return !strcmp(choice, "-") ? "" : choice;
+}
+
+static int load_channel(const char *language, const char *scenario_name, int speech, int music)
+{
+    if (!*language) {
+        return 0;
+    }
+    char path[FILE_NAME_MAX];
+    size_t size = 0;
+    char *xml = load_media_localization_file(language, scenario_name, path, sizeof(path), &size);
+    if (!xml) {
+        return 0;
+    }
+    data.read_speech = speech;
+    data.read_music = music;
+    int ok = parse_media_localization(xml, size);
+    free(xml);
+    if (!ok) {
+        log_error("Unable to load custom message media localization", path, 0);
+    } else {
+        log_info("Loaded custom message media localization", path, 0);
+    }
+    return ok;
+}
+
 int custom_messages_localization_load(void)
 {
     custom_messages_localization_clear();
@@ -380,37 +418,43 @@ int custom_messages_localization_load(void)
     size_t xml_size = 0;
     char resolved_language[FILE_NAME_MAX];
     char *xml_text = campaign_localization_load_file(path, resolved_language, &xml_size);
-    if (!xml_text) {
-        return 0;
-    }
-
-    int result = parse_localization(xml_text, xml_size);
-    free(xml_text);
-    snprintf(path, FILE_NAME_MAX, "localization/%s/messages/%s.xml", resolved_language, scenario_name);
-    if (result) {
-        // Media companions stay tied to the locale that supplied the valid text.
-        snprintf(data.active_language, FILE_NAME_MAX, "%s", resolved_language);
-        log_info("Loaded custom message localization", path, 0);
-        size_t media_xml_size = 0;
-        char *media_xml_text = load_media_localization_file(data.active_language, scenario_name,
-            path, FILE_NAME_MAX, &media_xml_size);
-        if (media_xml_text) {
-            if (parse_media_localization(media_xml_text, media_xml_size)) {
-                log_info("Loaded custom message media localization", path, 0);
-            } else {
-                log_error("Unable to load custom message media localization", path, 0);
-            }
-            free(media_xml_text);
+    int result = xml_text && parse_localization(xml_text, xml_size);
+    if (xml_text) {
+        free(xml_text);
+        if (result) {
+            log_info("Loaded custom message localization", path, 0);
+        } else {
+            log_error("Unable to load custom message localization", path, 0);
         }
-    } else {
-        log_error("Unable to load custom message localization", path, 0);
+    }
+    // Preserve the legacy text/media pairing unless the player explicitly overrides it.
+    campaign_languages choices = campaign_file_languages(0);
+    const char *language = result ? resolved_language : "";
+    const char *speech = media_language(choices.speech, language);
+    const char *music = media_language(choices.music, language);
+    if (!*speech && !*music) {
+        return result;
+    }
+    if (!data.messages) {
+        data.message_count = custom_messages_count();
+        data.messages = calloc((size_t) data.message_count + 1, sizeof(localized_custom_message));
+        if (!data.messages) {
+            return 0;
+        }
+    }
+    snprintf(data.speech_language, FILE_NAME_MAX, "%s", speech);
+    snprintf(data.music_language, FILE_NAME_MAX, "%s", music);
+    int same = !strcmp(speech, music);
+    result |= load_channel(speech, scenario_name, 1, same);
+    if (!same) {
+        result |= load_channel(music, scenario_name, 0, 1);
     }
     return result;
 }
 
-static const char *get_localized_media_path(uint8_t *filename)
+static const char *get_localized_media_path(uint8_t *filename, const char *language)
 {
-    if (!filename || !*data.active_language) {
+    if (!filename || !*language) {
         return 0;
     }
     static char path[FILE_NAME_MAX];
@@ -418,7 +462,7 @@ static const char *get_localized_media_path(uint8_t *filename)
     for (int i = 0; i <= encoding_system_uses_decomposed(); i++) {
         encoding_to_utf8(filename, filename_utf8, FILE_NAME_MAX, i);
         int path_size = snprintf(path, FILE_NAME_MAX, CAMPAIGNS_DIRECTORY
-            "/localization/%s/audio/%s", data.active_language, filename_utf8);
+            "/localization/%s/audio/%s", language, filename_utf8);
         if (path_size < 0 || path_size >= FILE_NAME_MAX) {
             return 0;
         }
@@ -466,7 +510,7 @@ const char *custom_messages_localization_get_speech(int message_id)
     if (!data.messages || message_id <= 0 || message_id > data.message_count) {
         return 0;
     }
-    return get_localized_media_path(data.messages[message_id].speech);
+    return get_localized_media_path(data.messages[message_id].speech, data.speech_language);
 }
 
 const char *custom_messages_localization_get_background_music(int message_id)
@@ -474,5 +518,5 @@ const char *custom_messages_localization_get_background_music(int message_id)
     if (!data.messages || message_id <= 0 || message_id > data.message_count) {
         return 0;
     }
-    return get_localized_media_path(data.messages[message_id].background_music);
+    return get_localized_media_path(data.messages[message_id].background_music, data.music_language);
 }

@@ -30,6 +30,14 @@
 #include "window/plain_message_dialog.h"
 
 #include <stdlib.h>
+#include <string.h>
+
+#ifdef _WIN32
+#include "platform/prefs.h"
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <wchar.h>
+#endif
 
 #define PLAYER_NAME_LENGTH 32
 #define CAMPAIGN_LIST_Y_POSITION 96
@@ -123,8 +131,61 @@ static const uint8_t *campaign_item_name(unsigned int index, uint8_t *fallback)
     return fallback;
 }
 
+#ifdef _WIN32
+static WCHAR manager[MAX_PATH];
+static unsigned int manager_focus;
+static HANDLE manager_process;
+
+static void open_manager(const generic_button *button)
+{
+    if (manager_process || !*manager) {
+        return;
+    }
+    const char *name = game_campaign_is_custom() ? game_campaign_get_name() : "";
+    WCHAR campaign[FILE_NAME_MAX], profile[FILE_NAME_MAX];
+    if (strpbrk(name, "\"/\\") ||
+        !MultiByteToWideChar(CP_UTF8, 0, name, -1, campaign, FILE_NAME_MAX) ||
+        !MultiByteToWideChar(CP_UTF8, 0, pref_user_dir(), -1, profile, FILE_NAME_MAX)) {
+        return;
+    }
+    WCHAR args[1024];
+    int length = swprintf(args, 1024, L"\"%ls\" --manage \"%ls\" \"%ls\"", manager, profile, campaign);
+    STARTUPINFOW startup = { .cb = sizeof(startup) };
+    PROCESS_INFORMATION process;
+    if (length > 0 && length < 1024 && CreateProcessW(manager, args, 0, 0, FALSE, 0, 0, 0, &startup, &process)) {
+        CloseHandle(process.hThread);
+        manager_process = process.hProcess;
+    } else {
+        log_error("Could not start Claudius manager", 0, 0);
+    }
+}
+
+static generic_button translations = { 114, 436, 112, 30, open_manager };
+
+static void find_manager(void)
+{
+    *manager = 0;
+    if (!pref_profile_path()) {
+        return;
+    }
+    DWORD length = GetModuleFileNameW(0, manager, MAX_PATH);
+    WCHAR *name = length && length < MAX_PATH ? wcsrchr(manager, L'\\') : 0;
+    if (!name || name - manager + 1 + sizeof(L"Claudius.exe") / sizeof(WCHAR) > MAX_PATH) {
+        *manager = 0;
+        return;
+    }
+    wcscpy(name + 1, L"Claudius.exe");
+    if (GetFileAttributesW(manager) == INVALID_FILE_ATTRIBUTES) {
+        *manager = 0;
+    }
+}
+#endif
+
 static void init(void)
 {
+#ifdef _WIN32
+    find_manager();
+#endif
     game_campaign_clear();
     setting_clear_personal_savings();
     scenario_settings_init();
@@ -223,6 +284,13 @@ static void draw_foreground(void)
     graphics_in_dialog();
     list_box_draw(&list_box);
     input_box_draw(&player_name_input);
+#ifdef _WIN32
+    if (*manager) {
+        button_border_draw(translations.x, translations.y, translations.width, translations.height, manager_focus);
+        text_draw_centered_ellipsized(translation_for(TR_CAMPAIGN_TRANSLATIONS), translations.x + 3,
+            translations.y + 9, translations.width - 6, FONT_NORMAL_BLACK, 0);
+    }
+#endif
     for (unsigned int i = 0; i < NUM_BOTTOM_BUTTONS; i++) {
         button_border_draw(bottom_buttons[i].x, bottom_buttons[i].y, bottom_buttons[i].width, bottom_buttons[i].height,
             data.bottom_button_focus_id == i + 1);
@@ -232,6 +300,23 @@ static void draw_foreground(void)
 
 static void handle_input(const mouse *m, const hotkeys *h)
 {
+#ifdef _WIN32
+    if (manager_process) {
+        if (WaitForSingleObject(manager_process, 0) == WAIT_TIMEOUT) {
+            return;
+        }
+        CloseHandle(manager_process);
+        manager_process = 0;
+        load_campaign_names();
+        game_campaign_reload_localization();
+        list_box_request_refresh(&list_box);
+        window_request_refresh();
+        return;
+    }
+    if (*manager && generic_buttons_handle_mouse(mouse_in_dialog(m), 0, 0, &translations, 1, &manager_focus)) {
+        return;
+    }
+#endif
     if (input_box_is_accepted()) {
         button_start_mission(0);
         return;

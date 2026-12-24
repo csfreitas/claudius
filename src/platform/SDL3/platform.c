@@ -1,4 +1,5 @@
 #include "platform/platform.h"
+#include "platform/prefs.h"
 
 #include "game/system.h"
 #include "platform/emscripten/emscripten.h"
@@ -120,6 +121,9 @@ const char *platform_get_logging_path(void)
 
 const char *platform_get_pref_path(void)
 {
+    if (pref_profile_path()) {
+        return pref_profile_path();
+    }
     static const char *pref_path;
     if (!pref_path) {
         pref_path = SDL_GetPrefPath("augustus", "augustus");

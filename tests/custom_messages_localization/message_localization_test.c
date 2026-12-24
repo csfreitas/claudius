@@ -18,6 +18,8 @@
 #ifdef _WIN32
 #include <direct.h>
 #include <wchar.h>
+#else
+#include <unistd.h>
 #endif
 
 static const char *ui_language;
@@ -127,7 +129,7 @@ static void begin_case(const char *name, const char *language)
     encoding_determine(detected_language);
     campaign_active = campaign_custom = 1; message_count = 2;
     fixture_scenario.path = "scenarios/RC01.mapx";
-    snprintf(fixture_root, sizeof(fixture_root), "%s/case_%03d%s", run_root, cases,
+    snprintf(fixture_root, sizeof(fixture_root), "case_%03d%s", cases,
         archive_mode ? ".campaign" : "");
     if (archive_mode) {
         fixture_zip = zip_open(fixture_root, 6, 'w');
@@ -136,13 +138,18 @@ static void begin_case(const char *name, const char *language)
 }
 static void add_file(const char *relative, const char *content)
 {
-    if (archive_mode) {
+    int managed = !strncmp(relative, "packs/", 6);
+    if (archive_mode && !managed) {
         if (zip_entry_open(fixture_zip, relative) || zip_entry_write(fixture_zip, content, strlen(content))) exit(2);
         zip_entry_close(fixture_zip);
         return;
     }
     char path[1024];
-    snprintf(path, sizeof(path), "%s/%s", fixture_root, relative);
+    if (managed) {
+        snprintf(path, sizeof(path), "packs/%s/%s", fixture_root, relative + 6);
+    } else {
+        snprintf(path, sizeof(path), "%s/%s", fixture_root, relative);
+    }
     for (char *p = path; *p; p++) {
         if (*p != '/') continue;
         *p = 0;
@@ -330,6 +337,43 @@ static void test_media_matrix(void)
     const char *media_xml = "<media_localization version=\"1\"><message uid=\"briefing\">"
         "<speech filename=\"speech.wav\"/><background_music filename=\"music.ogg\"/>"
         "</message></media_localization>";
+    begin_case("external French text with Portuguese voice and original score", "en");
+    add_file("packs/languages.txt", "fr pt-BR -");
+    add_file("packs/localization/fr/messages/RC01.xml", text_xml);
+    add_media("pt-BR", media_xml);
+    add_audio("pt-BR", "speech.wav"); add_audio("pt-BR", "music.ogg");
+    CHECK(load()); expect_fields();
+    CHECK(media_path_equals(custom_messages_localization_get_speech(1), "pt-BR", "speech.wav"));
+    CHECK(!custom_messages_localization_get_background_music(1));
+
+    begin_case("manager XML preserves accents and punctuation", "pt-BR");
+    add_file("packs/languages.txt", "fr * *\n");
+    add_file("packs/localization/fr/messages/RC01.xml",
+        "<?xml version=\"1.0\" encoding=\"utf-8\"?><localization version=\"1\" language=\"fr\">"
+        "<message uid=\"briefing\"><title><![CDATA[Histoire & cité]]></title></message></localization>");
+    CHECK(load());
+    CHECK(equals(custom_messages_localization_get_title(1), "Histoire & cité"));
+    CHECK(!custom_messages_localization_get_text(1));
+
+    begin_case("original text with independent media", "pt-BR");
+    add_text("pt-BR", text_xml);
+    add_file("packs/languages.txt", "- fr pt-BR");
+    add_file("packs/localization/fr/media/RC01.xml", media_xml);
+    add_file("packs/localization/fr/audio/speech.wav", "audio");
+    add_media("pt-BR", media_xml); add_audio("pt-BR", "music.ogg");
+    CHECK(load()); CHECK(!custom_messages_localization_get_title(1));
+    CHECK(media_path_equals(custom_messages_localization_get_speech(1), "fr", "speech.wav"));
+    CHECK(media_path_equals(custom_messages_localization_get_background_music(1), "pt-BR", "music.ogg"));
+
+    begin_case("explicit original and missing media keep the original campaign intact", "pt-BR");
+    add_file("packs/languages.txt", "- - -");
+    add_text("pt-BR", text_xml); add_media("pt-BR", media_xml);
+    CHECK(!load()); expect_empty();
+
+    begin_case("bad pack selection cannot escape the locale directory", "fr");
+    add_file("packs/languages.txt", "../bad - -"); add_text("fr", text_xml);
+    CHECK(load()); expect_fields();
+
     const struct { const char *requested, *resolved, *manifest; } locales[] = {
         {"pt-BR", "pt-BR", NULL},
         {"PT_br", "pt-BR", NULL},
@@ -460,6 +504,12 @@ int main(void)
         if (make_directory(run_root) == 0) break;
         if (errno != EEXIST) return 2;
     }
+    // Mirror the engine: the campaign name is a single component under the profile.
+#ifdef _WIN32
+    if (_chdir(run_root)) return 2;
+#else
+    if (chdir(run_root)) return 2;
+#endif
     for (archive_mode = 0; archive_mode < 2; archive_mode++) {
         test_matrix();
         test_media_matrix();

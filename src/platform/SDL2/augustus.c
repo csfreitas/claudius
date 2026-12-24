@@ -7,6 +7,7 @@
 #include "core/log.h"
 #include "core/time.h"
 #include "game/game.h"
+#include "game/campaign/template.h"
 #include "game/settings.h"
 #include "game/system.h"
 #include "graphics/screen.h"
@@ -702,6 +703,15 @@ int main(int argc, char **argv)
         // Only exit on Linux platforms where we know the system will not throw any weird arguments our way
         exit_with_status(1);
 #endif
+    }
+    if (!pref_use_profile(args.profile)) {
+        return 1;
+    }
+    if (args.campaign_template) {
+        if (!args.profile || !args.data_directory || !platform_file_manager_set_base_path(args.data_directory)) {
+            return 1;
+        }
+        return campaign_export_template(args.campaign_template, args.template_file) ? 0 : 2;
     }
 
     setup(&args);

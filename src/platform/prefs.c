@@ -23,6 +23,38 @@ static struct {
     { .filename = "user_dir.txt" }
 };
 
+// A launcher profile belongs to this process, never to the shared Augustus preferences.
+static char profile[FILE_NAME_MAX];
+
+int pref_use_profile(const char *path)
+{
+    if (!path) {
+        return 1;
+    }
+    if (!*path || strlen(path) + 64 >= sizeof(profile)) {
+        return 0;
+    }
+#ifdef _WIN32
+    if (!((path[0] >= 'A' && path[0] <= 'Z') || (path[0] >= 'a' && path[0] <= 'z')) ||
+        path[1] != ':' || (path[2] != '/' && path[2] != '\\')) {
+        return 0;
+    }
+#else
+    if (*path != '/') {
+        return 0;
+    }
+#endif
+    snprintf(profile, sizeof(profile), "%s/", path);
+    snprintf(prefs.user.location, FILE_NAME_MAX, "%s", path);
+    prefs.user.retrieved = 1;
+    return 1;
+}
+
+const char *pref_profile_path(void)
+{
+    return *profile ? profile : 0;
+}
+
 static FILE *open_pref_file(const char *filename, const char *mode)
 {
     const char *pref_dir = platform_get_pref_path();
@@ -36,7 +68,7 @@ static FILE *open_pref_file(const char *filename, const char *mode)
         return 0;
     }
     snprintf(pref_file, file_len, "%s%s", pref_dir ? pref_dir : "", filename);
-    FILE *fp = fopen(pref_file, mode);
+    FILE *fp = *profile ? file_open(pref_file, mode) : fopen(pref_file, mode);
     free(pref_file);
     return fp;
 }
@@ -86,5 +118,7 @@ const char *pref_user_dir(void)
 
 void pref_save_user_dir(const char *user_dir)
 {
-    save_directory(&prefs.user, user_dir);
+    if (!*profile) {
+        save_directory(&prefs.user, user_dir);
+    }
 }

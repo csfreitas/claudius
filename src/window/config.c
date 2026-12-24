@@ -24,6 +24,7 @@
 #include "graphics/text.h"
 #include "graphics/weather.h"
 #include "graphics/window.h"
+#include "platform/prefs.h"
 #include "sound/city.h"
 #include "sound/device.h"
 #include "sound/effect.h"
@@ -2328,6 +2329,10 @@ static void init(unsigned int page, unsigned int category, int show_background_i
             if (strcmp(original_value, subdirs->files[i].name) == 0) data.language_options.selected = opt;
             data.language_options.total++;
         }
+    }
+
+    if (pref_profile_path()) {
+        disable_widget_globally(TYPE_SELECT, SELECT_USER_DIRECTORY);
     }
 
     //  system constraints

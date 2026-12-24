@@ -3,10 +3,18 @@
 
 #include <stddef.h>
 
+// Empty or "*" follows the game. "-" uses the original campaign content.
+typedef struct {
+    char text[32];
+    char speech[32];
+    char music[32];
+} campaign_languages;
+
 int campaign_file_exists(const char *file);
 void *campaign_file_load(const char *file, size_t *length);
 /* Scoped independent reads keep a ZIP open across a preview's related files. */
 typedef struct campaign_file_reader campaign_file_reader;
+campaign_languages campaign_file_languages(campaign_file_reader *reader);
 campaign_file_reader *campaign_file_reader_open(const char *campaign_name);
 void campaign_file_reader_close(campaign_file_reader *reader);
 void *campaign_file_reader_load(campaign_file_reader *reader, const char *file, size_t *length);

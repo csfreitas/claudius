@@ -21,6 +21,7 @@
 #include <direct.h>
 #define make_directory(path) _mkdir(path)
 #else
+#include <unistd.h>
 #define make_directory(path) mkdir(path, 0700)
 #endif
 
@@ -118,13 +119,18 @@ static void check_preview(const char *campaign, const char *expected)
 }
 static void add_file(const char *relative, const char *content)
 {
-    if (fixture_zip) {
+    int managed = !strncmp(relative, "packs/", 6);
+    if (fixture_zip && !managed) {
         if (zip_entry_open(fixture_zip, relative) || zip_entry_write(fixture_zip, content, strlen(content))) exit(2);
         zip_entry_close(fixture_zip);
         return;
     }
     char path[1024];
-    snprintf(path, sizeof(path), "%s/%s", fixture_root, relative);
+    if (managed) {
+        snprintf(path, sizeof(path), "packs/%s/%s", fixture_root, relative + 6);
+    } else {
+        snprintf(path, sizeof(path), "%s/%s", fixture_root, relative);
+    }
     for (char *p = path; *p; p++) {
         if (*p != '/') continue;
         *p = 0; make_directory(path); *p = '/';
@@ -154,7 +160,7 @@ static const char *localized =
 
 static void create_fixture(const char *canonical)
 {
-    snprintf(fixture_root, sizeof(fixture_root), "%s/case_%03d%s", run_root, fixture_id++, archive_mode ? ".campaign" : "");
+    snprintf(fixture_root, sizeof(fixture_root), "case_%03d%s", fixture_id++, archive_mode ? ".campaign" : "");
     if (archive_mode) {
         fixture_zip = zip_open(fixture_root, 6, 'w');
         if (!fixture_zip) exit(2);
@@ -197,6 +203,23 @@ static void check_canonical(void)
 }
 static void test_matrix(void)
 {
+    begin_case("manager preferences control preview and active campaign", NULL);
+    add_translation("pt-BR", localized);
+    add_file("packs/languages.txt", "fr * -\n");
+    add_file("packs/localization/fr/campaign.xml", "<campaign_localization version=\"1\" language=\"fr\">"
+        "<name><![CDATA[Histoire & cité]]></name><mission first-scenario=\"One\"><title>Colonie</title></mission>"
+        "</campaign_localization>");
+    finish_fixture();
+    check_preview(fixture_root, "Histoire & cité");
+    load();
+    CHECK(equals(game_campaign_display_name(), "Histoire & cité"));
+    CHECK(equals(game_campaign_display_mission_title(0), "Colonie"));
+    add_file("packs/languages.txt", "- * *\n");
+    game_campaign_reload_localization();
+    check_preview(fixture_root, NULL);
+    CHECK(equals(game_campaign_display_name(), "Canonical campaign"));
+    check_canonical();
+
     begin_case("complete metadata without message overlays", NULL);
     add_translation("pt-BR", localized); finish_fixture();
     check_preview(fixture_root, "Campanha traduzida");
@@ -488,6 +511,11 @@ int main(void)
         if (make_directory(run_root) == 0) break;
         if (errno != EEXIST) return 2;
     }
+#ifdef _WIN32
+    if (_chdir(run_root)) return 2;
+#else
+    if (chdir(run_root)) return 2;
+#endif
     for (archive_mode = 0; archive_mode < 2; archive_mode++) {
         test_matrix();
         test_preview_isolation();

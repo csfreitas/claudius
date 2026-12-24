@@ -1,6 +1,8 @@
 #ifndef PLATFORM_PREFS_H
 #define PLATFORM_PREFS_H
 
+int pref_use_profile(const char *path);
+const char *pref_profile_path(void);
 const char *pref_data_dir(void);
 
 void pref_save_data_dir(const char *data_dir);
