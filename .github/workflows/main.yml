@@ -1,11 +1,20 @@
 name: Build Claudius
 on:
+  workflow_dispatch:
   push:
+    branches: [main]
     paths-ignore:
       - '**.md'
   pull_request:
+    branches: [main]
     paths-ignore:
       - '**.md'
+
+permissions:
+  contents: read
+
+env:
+  SKIP_UPLOAD: 'true'
 
 jobs:
   build:
@@ -35,7 +44,6 @@ jobs:
             SDL_MIXER_VERSION: 2.0.0
             BUILD_TARGET: linux
             DEPLOY: linux
-            SKIP_UPLOAD: true
           - name: Linux x64 (SDL3)
             os: ubuntu-24.04
             cache-key: linux-x64
@@ -43,7 +51,6 @@ jobs:
             SDL_MIXER_VERSION: 3.2.2
             BUILD_TARGET: linux
             DEPLOY: linux
-            SKIP_UPLOAD: true
           - name: Linux arm64
             os: ubuntu-24.04-arm
             cache-key: linux-arm64
@@ -51,7 +58,6 @@ jobs:
             SDL_MIXER_VERSION: 2.8.2
             BUILD_TARGET: linux
             DEPLOY: linux
-            SKIP_UPLOAD: true
           - name: macOS
             os: macos-latest
             cache-key: macos
@@ -88,7 +94,6 @@ jobs:
             SDL_MIXER_VERSION: 3.2.2
             BUILD_TARGET: android
             DEPLOY: android
-            SKIP_UPLOAD: true
           - name: Emscripten
             os: ubuntu-24.04
             cache-key: emscripten
@@ -103,7 +108,6 @@ jobs:
       EMSDK_VERSION: ${{ matrix.EMSDK_VERSION }}
       BUILD_TARGET: ${{ matrix.BUILD_TARGET }}
       DEPLOY: ${{ matrix.DEPLOY }}
-      SKIP_UPLOAD: ${{ matrix.SKIP_UPLOAD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -125,23 +129,15 @@ jobs:
       - name: Setup NASM
         uses: ilammy/setup-nasm@v1
       - name: Set up environment
-        env:
-          FILE_ENCRYPTION_IV: ${{ secrets.FILE_ENCRYPTION_IV }}
-          FILE_ENCRYPTION_KEY: ${{ secrets.FILE_ENCRYPTION_KEY }}
         run: |
           ./.ci_scripts/setup_environment.sh
           ./.ci_scripts/install_dependencies.sh
       - name: Build and test
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEYSTORE_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_KEY_PASSWORD }}
         run: |
           ./.ci_scripts/pack_assets.sh
           ./.ci_scripts/run_cmake.sh
           ./.ci_scripts/run_build.sh
-      - name: Upload development artifacts
-        env:
-          UPLOAD_TOKEN: ${{ secrets.UPLOAD_TOKEN }}
+      - name: Package build artifacts
         run: |
           ./.ci_scripts/build_upload.sh
         continue-on-error: true
@@ -170,13 +166,11 @@ jobs:
             COMPILER: mingw-64
             SDL_VERSION: 3.4.8
             SDL_MIXER_VERSION: 3.2.2
-            SKIP_UPLOAD: true
           - name: Windows MSVC x64
             cache-key: msvc
             COMPILER: msvc
             SDL_VERSION: 2.32.10
             SDL_MIXER_VERSION: 2.8.2
-            SKIP_UPLOAD: true
           - name: Windows MSVC ARM64
             cache-key: msvc-arm64
             COMPILER: msvc-arm64
@@ -188,7 +182,6 @@ jobs:
       SDL_VERSION: ${{ matrix.SDL_VERSION }}
       SDL_MIXER_VERSION: ${{ matrix.SDL_MIXER_VERSION }}
       COMPILER: ${{ matrix.COMPILER }}
-      SKIP_UPLOAD: ${{ matrix.SKIP_UPLOAD }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -228,28 +221,30 @@ jobs:
           arch: amd64_arm64
       - name: Build and test
         run: ./.ci_scripts/run_build.ps1
-      - name: Upload development artifacts
-        env:
-          UPLOAD_TOKEN: ${{ secrets.UPLOAD_TOKEN }}
+      - name: Package the Windows launcher, engine and assets
+        if: matrix.COMPILER == 'msvc'
+        shell: pwsh
+        run: |
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          $csc = & $vswhere -latest -products '*' -find 'MSBuild\Current\Bin\Roslyn\csc.exe' | Select-Object -First 1
+          if (!$csc) { throw 'Roslyn compiler missing' }
+          ./tools/claudius/package.ps1 -Build "$PWD/build/RelWithDebInfo" -Csc $csc `
+            -Sdl "$PWD/ext/SDL2/SDL2-$env:SDL_VERSION" -Mixer "$PWD/ext/SDL2/SDL2_mixer-$env:SDL_MIXER_VERSION" `
+            -Destination "$PWD/deploy/Claudius-Windows-x64"
+      - name: Upload Claudius for Windows
+        if: matrix.COMPILER == 'msvc'
+        uses: actions/upload-artifact@v7
+        with:
+          name: Claudius-Windows-x64
+          path: deploy/Claudius-Windows-x64/
+          if-no-files-found: error
+      - name: Package other Windows builds
+        if: matrix.COMPILER != 'msvc'
         run: ./.ci_scripts/build_upload.ps1
         continue-on-error: true
       - name: Upload artifacts
+        if: matrix.COMPILER != 'msvc'
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.name }}
-          path: deploy\
-      - uses: ruby/setup-ruby@v1
-        if: matrix.COMPILER == 'mingw-64'
-        with:
-          ruby-version: '3.0'
-      - name: Send Webhook Notification
-        if: matrix.COMPILER == 'mingw-64' && github.repository == 'Keriew/augustus'
-        env:
-          JOB_STATUS: ${{ job.status }}
-          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
-          HOOK_OS_NAME: ${{ runner.os }}
-          WORKFLOW_NAME: ${{ github.workflow }}
-        run: |
-          git clone https://github.com/DiscordHooks/github-actions-discord-webhook.git webhook
-          bash webhook/send.sh $JOB_STATUS $WEBHOOK_URL
-        shell: bash
+          path: deploy/
