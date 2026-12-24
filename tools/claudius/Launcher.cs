@@ -9,7 +9,8 @@ using static Words;
 
 class ScreenForm : Form
 {
-    protected static readonly Color Wine = Color.FromArgb(119, 40, 45);
+    static readonly Image Coin = Image.FromStream(typeof(ScreenForm).Assembly.GetManifestResourceStream("Claudius.Coin"));
+    protected static readonly Color Wine = Color.FromArgb(109, 24, 34);
     protected static readonly Color Ink = Color.FromArgb(44, 46, 51);
     protected const string ZipFilter = "Claudius (*.zip)|*.zip";
     protected ScreenForm(string title, int width, int height)
@@ -40,13 +41,22 @@ class ScreenForm : Form
             Font = bold ? new Font(Font, FontStyle.Bold) : Font }, x, y, width, height);
     }
 
-    protected Label Banner(string text, int width)
+    protected Label Banner(string text, int width, int rightMargin = 25)
     {
-        var label = Caption("    " + text, 0, 0, width, 56);
-        label.BackColor = Wine;
-        label.ForeColor = Color.White;
-        label.Font = new Font("Segoe UI Semibold", 15);
-        return label;
+        var banner = Caption("", 0, 0, width, 56);
+        banner.BackColor = Wine;
+        var emblem = new PictureBox { Image = Coin, SizeMode = PictureBoxSizeMode.Zoom, Parent = banner };
+        emblem.SetBounds(22, 6, 44, 44);
+        var name = Caption("CLAUDIUS", 78, 0, 162, 56);
+        name.Font = new Font("Georgia", 18, FontStyle.Bold);
+        name.ForeColor = Color.FromArgb(255, 219, 140);
+        name.Parent = banner;
+        var section = Caption(text, 245, 0, width - 245 - rightMargin, 56);
+        section.Font = new Font("Segoe UI Semibold", 13);
+        section.ForeColor = Color.White;
+        section.AutoEllipsis = true;
+        section.Parent = banner;
+        return banner;
     }
 
     protected Button ActionButton(string text, int x, int y, int width, Action action, bool primary = false)
@@ -125,7 +135,7 @@ sealed class Launcher : ScreenForm
         bool embedded = selected != null;
         game = embedded ? (Setup.FindData(Environment.CurrentDirectory) ?? Setup.Discover(profile)) : Setup.Discover(profile);
         if (!embedded && game != null) Setup.Prepare(profile, game);
-        var banner = Banner("CLAUDIUS     /     " + T("Campanhas", "Campaigns", "Campagnes"), 750);
+        var banner = Banner(T("Campanhas", "Campaigns", "Campagnes"), 750, 220);
         var language = Place(new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList,
             AccessibleName = T("Idioma do gerenciador", "Launcher language", "Langue du lanceur") }, 540, 14, 184);
         string[] languages = { "en", "pt", "fr" };

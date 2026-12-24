@@ -3,11 +3,11 @@
 	<id>com.github.keriew.augustus</id>
 	<metadata_license>CC0-1.0</metadata_license>
 	<project_license>AGPL-3.0</project_license>
-	<name>Augustus</name>
+	<name>Claudius</name>
 	<summary>Roman city management game</summary>
 	<description>
-		<p>Augustus is an open source re-implementation of Caesar III with changes to gameplay.</p>
-		<p>The aim of this project is to provide enhanced, customizable gameplay to Caesar 3 using project Julius UI enhancements.</p>
+		<p>Claudius is a community-maintained Caesar III engine based on Augustus and Julius.</p>
+		<p>Claudius follows Augustus development and adds support for translating custom campaigns, including messages, place names, speech and music.</p>
 		<ul>UI enhancements include:
 			<li>Support for widescreen resolutions</li>
 			<li>Windowed mode support for 32-bit desktops</li>
@@ -24,7 +24,7 @@
 			<li>Improved map editor with custom enents</li>
 			<li>Custom campaigns</li>
 	    </ul>
-		<p>Augustus requires the original assets (graphics, sounds, etc) from Caesar 3 to run. It optionally supports the high-quality MP3 files once provided on the Sierra website.</p>
+		<p>Claudius requires the original assets (graphics, sounds, etc) from Caesar 3 to run. It optionally supports the high-quality MP3 files once provided on the Sierra website.</p>
 	</description>
 	<launchable type="desktop-id">com.github.keriew.augustus.desktop</launchable>
 	<screenshots>
@@ -64,11 +64,11 @@
 		<release version="1.3.1" date="2020-02-24"/>
 		<release version="1.3.0" date="2020-02-14"/>
 	</releases>
-	<url type="homepage">https://github.com/Keriew/augustus</url>
- 	<url type="bugtracker">https://github.com/Keriew/augustus/issues</url>
+	<url type="homepage">https://github.com/csfreitas/claudius</url>
+	<url type="bugtracker">https://github.com/csfreitas/claudius/issues</url>
 	<url type="help">https://github.com/Keriew/augustus/blob/master/res/manual/augustus_manual_en_4_0.pdf</url>
-	<developer id="com.github.keriew">
-		<name>Augustus Dev Team</name>
+	<developer id="com.github.csfreitas">
+		<name>Claudius contributors</name>
 	</developer>
 	<content_rating type="oars-1.1">
 		<content_attribute id="violence-fantasy">moderate</content_attribute>

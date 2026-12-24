@@ -13,5 +13,6 @@ if ($Tests) {
 & $Csc /nologo /platform:x64 /optimize+ /utf8output /codepage:65001 /warnaserror+ @target `
     /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.IO.Compression.dll `
     /r:System.IO.Compression.FileSystem.dll /r:System.Xml.Linq.dll /r:Microsoft.CSharp.dll `
-    "/win32icon:$PSScriptRoot/../../res/augustus.ico" @files
+    "/resource:$PSScriptRoot/../../res/claudius_48.png,Claudius.Coin" `
+    "/win32icon:$PSScriptRoot/../../res/claudius.ico" @files
 if ($LASTEXITCODE) { throw "Compilation failed ($LASTEXITCODE)" }

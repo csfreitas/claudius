@@ -61,7 +61,7 @@ sealed class Editor : ScreenForm
         last = file;
         dirty = imported;
         rows = document.Rows.Select(x => new Row(x)).ToArray();
-        Banner("CLAUDIUS     /     " + packs.Campaign, 960);
+        Banner(packs.Campaign, 960);
         Caption(T("Idioma (ex. fr)", "Language (e.g. fr)", "Langue (ex. fr)"), 22, 67, 146, 28, true);
         locale = Place(new TextBox { Text = document.Language, MaxLength = 31 }, 169, 69, 94);
         Caption(T("Buscar", "Find", "Chercher"), 285, 67, 88);

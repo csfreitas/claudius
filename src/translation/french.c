@@ -30,7 +30,7 @@ static translation_string all_strings[] = {
     {TR_CONFIG_ARE_YOU_SURE, "Réinitialiser les paramètres par défaut ?"},
     {TR_CONFIG_YOU_WILL_LOSE_YOUR_CONFIGS, "Vous perdrez toutes vos personnalisations."},
     {TR_CONFIG_YOU_WILL_LOSE_YOUR_HOTKEYS, "Vous perdrez tous vos raccourcis."},
-    {TR_CONFIG_TITLE, "Options de configuration d'Augustus"},
+    {TR_CONFIG_TITLE, "Options de configuration de Claudius"},
     {TR_CONFIG_HEADER_GENERAL, "Configuration générale"},
     {TR_CONFIG_HEADER_UI_CHANGES, "Configuration de l'interface"},
     {TR_CONFIG_HEADER_GAMEPLAY_CHANGES, "Difficulté"},

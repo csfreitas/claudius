@@ -18,7 +18,7 @@ case "$BUILD_TARGET" in
 	make -j4
 	make install
 	echo "Creating disk image"
-	hdiutil create -volname Augustus -srcfolder augustus.app -ov -format UDZO augustus.dmg
+	hdiutil create -volname Claudius -srcfolder augustus.app -ov -format UDZO augustus.dmg
 	if [[ "$GITHUB_REF" =~ ^refs/tags/v ]]
 	then
 		zip -r augustus.zip augustus.dmg maps manual

@@ -79,7 +79,7 @@ if (POLICY CMP0141)
 endif()
 
 set(SHORT_NAME augustus)
-set(USER_FRIENDLY_NAME Augustus)
+set(USER_FRIENDLY_NAME Claudius)
 project(${SHORT_NAME} C)
 
 if (NINTENDO_SWITCH)
@@ -949,14 +949,14 @@ if(APPLE AND NOT ${TARGET_PLATFORM} STREQUAL "ios")
     # generating a macOS icns file (see https://stackoverflow.com/a/20703594)
     add_custom_command(OUTPUT ${PROJECT_SOURCE_DIR}/res/augustus.icns
         COMMAND mkdir -p augustus.iconset
-        COMMAND sips -z 16 16    augustus_256.png --out augustus.iconset/icon_16x16.png
-        COMMAND sips -z 32 32    augustus_256.png --out augustus.iconset/icon_16x16@2x.png
-        COMMAND sips -z 32 32    augustus_256.png --out augustus.iconset/icon_32x32.png
-        COMMAND sips -z 64 64    augustus_256.png --out augustus.iconset/icon_32x32@2x.png
-        COMMAND sips -z 128 128  augustus_256.png --out augustus.iconset/icon_128x128.png
-        COMMAND sips -z 256 256  augustus_256.png --out augustus.iconset/icon_128x128@2x.png
-        COMMAND sips -z 256 256  augustus_256.png --out augustus.iconset/icon_256x256.png
-        COMMAND sips -z 512 512  augustus_512.png --out augustus.iconset/icon_256x256@2x.png
+        COMMAND sips -z 16 16    claudius_256.png --out augustus.iconset/icon_16x16.png
+        COMMAND sips -z 32 32    claudius_256.png --out augustus.iconset/icon_16x16@2x.png
+        COMMAND sips -z 32 32    claudius_256.png --out augustus.iconset/icon_32x32.png
+        COMMAND sips -z 64 64    claudius_256.png --out augustus.iconset/icon_32x32@2x.png
+        COMMAND sips -z 128 128  claudius_256.png --out augustus.iconset/icon_128x128.png
+        COMMAND sips -z 256 256  claudius_256.png --out augustus.iconset/icon_128x128@2x.png
+        COMMAND sips -z 256 256  claudius_256.png --out augustus.iconset/icon_256x256.png
+        COMMAND sips -z 512 512  claudius_512.png --out augustus.iconset/icon_256x256@2x.png
         COMMAND iconutil -c icns augustus.iconset
         COMMAND rm -R augustus.iconset
         WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}/res)
@@ -1101,7 +1101,7 @@ if(${TARGET_PLATFORM} STREQUAL "vita")
     vita_create_self(${SHORT_NAME}.self ${SHORT_NAME} UNSAFE UNCOMPRESSED)
     vita_create_vpk(${SHORT_NAME}.vpk ${VITA_TITLEID} ${SHORT_NAME}.self
         VERSION ${VITA_VERSION}
-        NAME ${SHORT_NAME}
+        NAME ${USER_FRIENDLY_NAME}
         FILE res/vita/icon0.png sce_sys/icon0.png
         FILE res/vita/pic0.png sce_sys/pic0.png
         FILE res/vita/bg.png sce_sys/livearea/contents/bg.png
@@ -1115,8 +1115,8 @@ elseif(NINTENDO_SWITCH)
     target_link_libraries(${SHORT_NAME} PkgConfig::SDL${SDL_VERSION} ${EASYAV1_LIBRARY})
 
 nx_generate_nacp (${PROJECT_NAME}.nacp
-    NAME   "Augustus"
-    AUTHOR "Keriew"
+    NAME   "${USER_FRIENDLY_NAME}"
+    AUTHOR "Claudius contributors, based on Augustus by Keriew"
 )
 
 nx_create_nro (${PROJECT_NAME}
@@ -1171,10 +1171,10 @@ else()
     if(UNIX AND NOT APPLE)
         install(FILES "res/augustus.desktop" DESTINATION "share/applications" RENAME "com.github.keriew.augustus.desktop")
         install(FILES "res/augustus.metainfo.xml" DESTINATION "share/metainfo" RENAME "com.github.keriew.augustus.metainfo.xml")
-        install(FILES "res/augustus_32.png" DESTINATION "share/icons/hicolor/32x32/apps" RENAME "com.github.keriew.augustus.png")
-        install(FILES "res/augustus_48.png" DESTINATION "share/icons/hicolor/48x48/apps" RENAME "com.github.keriew.augustus.png")
-        install(FILES "res/augustus_256.png" DESTINATION "share/icons/hicolor/256x256/apps" RENAME "com.github.keriew.augustus.png")
-        install(FILES "res/augustus_512.png" DESTINATION "share/icons/hicolor/512x512/apps" RENAME "com.github.keriew.augustus.png")
+        install(FILES "res/claudius_32.png" DESTINATION "share/icons/hicolor/32x32/apps" RENAME "com.github.keriew.augustus.png")
+        install(FILES "res/claudius_48.png" DESTINATION "share/icons/hicolor/48x48/apps" RENAME "com.github.keriew.augustus.png")
+        install(FILES "res/claudius_256.png" DESTINATION "share/icons/hicolor/256x256/apps" RENAME "com.github.keriew.augustus.png")
+        install(FILES "res/claudius_512.png" DESTINATION "share/icons/hicolor/512x512/apps" RENAME "com.github.keriew.augustus.png")
         install(DIRECTORY "${ASSETS_DIR}/" DESTINATION "share/augustus-game/assets")
     endif()
 
