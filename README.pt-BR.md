@@ -10,6 +10,7 @@
 <p align="center">
   <strong>Jogue as campanhas de Caesar III no seu idioma.</strong><br>
   <a href="#jogar-no-windows-x64">Jogar</a> ·
+  <a href="#reconquered-pt-br-rc4">Reconquered PT-BR</a> ·
   <a href="#traduzir-uma-campanha">Traduzir</a> ·
   <a href="CONTRIBUTING.pt-BR.md">Contribuir</a> ·
   <a href="https://github.com/csfreitas/claudius/issues/new/choose">Relatar um problema</a>
@@ -50,6 +51,17 @@ Escolha **Texto**, **Voz** e **Música** separadamente. Clique em **Aplicar idio
 </p>
 
 Se uma tradução estiver incompleta, o jogo usa o conteúdo original nos trechos que faltam. Para voltar a jogar sem a tradução, escolha **Original** nos campos desejados e clique em **Aplicar idiomas**. Para desinstalar o pacote, selecione o idioma em **Texto** e clique em **Remover pacote**.
+
+### Reconquered PT-BR RC4
+
+**[Baixar o pacote completo (850 MiB)](https://github.com/csfreitas/augustus-caesar3-reconquered-ptbr/releases/download/v1.0.0-rc.4/Reconquered-PTBR-v1.0.0-rc.4-completo.zip)** · [Ver as quatro opções da RC4](https://github.com/csfreitas/augustus-caesar3-reconquered-ptbr/releases/tag/v1.0.0-rc.4)
+
+O pacote completo inclui os textos das 20 missões, 197 falas e 10 músicas. Escolha **um único ZIP de tradução**. Ao instalar outra opção em PT-BR, o gerenciador substitui o pacote anterior.
+
+1. Baixe a [campanha Reconquered](https://caesar3.heavengames.com/downloads/showfile.php?fileid=2243) separadamente. No **Claudius.exe**, clique em **Adicionar campanha** e selecione o `Settings.xml` da campanha extraída ou o arquivo `.campaign`.
+2. Selecione Reconquered, clique em **Instalar ou atualizar ZIP** e abra o ZIP da tradução RC4 **sem descompactá-lo**. Confirme a instalação ou atualização do pacote `pt-BR`.
+3. Confira se **Texto** está em `pt-BR`. Em **Voz** e **Música**, escolha **Seguir texto** para usar o áudio do pacote ou **Original** para manter o áudio da campanha.
+4. Clique em **Aplicar idiomas**, depois em **Jogar**. Dentro do jogo, selecione **Campanha Reconquered**.
 
 ## Traduzir uma campanha
 

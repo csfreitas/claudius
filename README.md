@@ -10,6 +10,7 @@
 <p align="center">
   <strong>Play Caesar III campaigns in your language.</strong><br>
   <a href="#play-on-windows-x64">Play</a> ·
+  <a href="#reconquered-pt-br-rc4">Reconquered PT-BR</a> ·
   <a href="#translate-a-campaign">Translate</a> ·
   <a href="CONTRIBUTING.md">Contribute</a> ·
   <a href="https://github.com/csfreitas/claudius/issues/new/choose">Report a problem</a>
@@ -47,11 +48,22 @@ Augustus builds on [Julius](https://github.com/bvschaik/julius) and provides the
 1. Download the **Windows x64** ZIP from [Releases](https://github.com/csfreitas/claudius/releases). For development builds, sign in to GitHub and download **Claudius-Windows-x64** from a successful [Windows MSVC x64 run](https://github.com/csfreitas/claudius/actions/workflows/main.yml?query=branch%3Amain).
 2. Extract the entire ZIP into a new folder and open **Claudius.exe**. Use **Locate game** to select the folder containing `c3.eng`. In beta 1, click **Check installation** before playing.
 3. For the original campaign, click **Play**. For a custom campaign, click **Add campaign** and select its `Settings.xml` or `.campaign` file. Extract ordinary campaign ZIPs first.
-4. Choose **Install or update ZIP** and open the matching translation ZIP directly. Pick **Text**, **Voice** and **Music**, click **Play**, then select the campaign in the game.
+4. Choose **Install or update ZIP** and open the matching translation ZIP directly. Pick **Text**, **Voice** and **Music**, then click **Apply languages**. Click **Play** and select the campaign in the game.
 
 The launcher starts in English. The top-right menu also offers Brazilian Portuguese and French. Use **Translations** on the campaign selection screen to change the campaign languages later.
 
 The launcher keeps a separate profile. Use **Open profile** to find it. Back up your saves before trying a beta or development build. Other platforms build the engine without the Windows manager. For gameplay help, see the [Augustus manual](res/manual/augustus_manual_en_4_0.pdf).
+
+### Reconquered PT-BR RC4
+
+**[Download the full Brazilian Portuguese pack (850 MiB)](https://github.com/csfreitas/augustus-caesar3-reconquered-ptbr/releases/download/v1.0.0-rc.4/Reconquered-PTBR-v1.0.0-rc.4-completo.zip)** · [All four RC4 options](https://github.com/csfreitas/augustus-caesar3-reconquered-ptbr/releases/tag/v1.0.0-rc.4)
+
+The full pack includes translated text for all 20 missions, 197 voice recordings and 10 music tracks. Choose **one translation ZIP**. Installing another PT-BR pack replaces the previous one.
+
+1. Get the [Reconquered campaign](https://caesar3.heavengames.com/downloads/showfile.php?fileid=2243) separately. In **Claudius.exe**, click **Add campaign** and select the extracted campaign’s `Settings.xml` or the `.campaign` file.
+2. Select Reconquered, click **Install or update ZIP** and open the RC4 translation ZIP **without extracting it**. Confirm the installation or update of the `pt-BR` pack.
+3. Check that **Text** is set to `pt-BR`. For **Voice** and **Music**, choose **Follow text** to use the pack’s audio or **Original** to keep the campaign audio.
+4. Click **Apply languages**, then **Play**. Select **Campanha Reconquered** in the game.
 
 ## Translate a campaign
 
