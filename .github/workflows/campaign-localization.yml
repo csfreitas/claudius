@@ -88,3 +88,9 @@ jobs:
         run: cmake --build build-arch-tests --config ${{ matrix.configuration }}
       - name: Run triumphal arch tests
         run: ctest --test-dir build-arch-tests -C ${{ matrix.configuration }} --output-on-failure
+      - name: Configure bridge tests
+        run: cmake -S tests/bridge_terrain -B build-bridge-tests -DCMAKE_BUILD_TYPE=${{ matrix.configuration }}
+      - name: Build bridge tests
+        run: cmake --build build-bridge-tests --config ${{ matrix.configuration }}
+      - name: Run bridge tests
+        run: ctest --test-dir build-bridge-tests -C ${{ matrix.configuration }} --output-on-failure
