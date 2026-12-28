@@ -9,7 +9,8 @@ The top-right menu changes the launcher language. Use Locate game to select the 
 1. Get the campaign separately. Extract ordinary campaign ZIPs first.
 2. Use Add campaign and select Settings.xml or a .campaign file.
 3. Use Install or update ZIP to select a matching Claudius translation ZIP as is.
-4. Choose text, voice and music. Click Play, then choose the campaign in the game.
+4. Choose text, voice and music. Click Apply languages, then Play.
+   Choose the campaign in the game.
    Open Translations on the campaign selection screen to change languages later.
 
 Use New translation, enter a code such as fr and edit the right-hand field.
@@ -29,7 +30,8 @@ Jogar
 1. Obtenha a campanha à parte. Se for um ZIP comum, extraia primeiro.
 2. Em Adicionar campanha, escolha o Settings.xml da pasta ou o arquivo .campaign.
 3. Em Instalar ou atualizar ZIP, selecione a tradução do Claudius sem descompactar.
-4. Escolha texto, voz e música. Clique em Jogar e escolha a campanha dentro do jogo.
+4. Escolha texto, voz e música. Clique em Aplicar idiomas, depois em Jogar.
+   Escolha a campanha dentro do jogo.
    Para mudar depois, abra Traduções na tela de seleção de campanhas.
 
 Traduzir
@@ -54,8 +56,9 @@ Au besoin, utilisez Choisir le jeu et indiquez le dossier contenant c3.eng.
 2. Dans Ajouter une campagne, choisissez Settings.xml ou un fichier .campaign.
 3. Dans Installer ou mettre à jour, sélectionnez le ZIP de traduction Claudius
    compatible avec cette campagne, sans le décompresser.
-4. Choisissez le texte, la voix et la musique. Cliquez sur Jouer puis sélectionnez
-   la campagne dans le jeu. Le bouton Traductions permet de changer les langues.
+4. Choisissez le texte, la voix et la musique. Cliquez sur Appliquer les langues,
+   puis sur Jouer. Sélectionnez la campagne dans le jeu.
+   Le bouton Traductions permet de changer les langues.
 
 Cliquez sur Nouvelle traduction, indiquez fr et traduisez dans la zone de droite.
 Gardez les codes @L, @H et @G[…]. Un champ vide conserve le texte d’origine.

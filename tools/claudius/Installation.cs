@@ -16,8 +16,8 @@ using static Words;
 
 static class Installation
 {
-    public const string Version = "0.1.0-beta.1";
-    public const string BaseRevision = "472944eb2";
+    public const string Version = "0.1.0-beta.1+dev";
+    public const string BaseRevision = "0f898b2ec";
     public static string CheckLabel { get { return T("Verificar instalação", "Check installation", "Vérifier l’installation"); } }
     public static string Repair { get { return T(
         "Extraia o ZIP completo do Claudius em uma nova pasta. Mantenha seu perfil.",

@@ -41,7 +41,7 @@ O CTest deve informar que todos os testes passaram. Para testar outro componente
 | `empire_localization` | Nomes das cidades no mapa do Império |
 | `xml_parser_depth` | Leitura de elementos XML aninhados |
 | `triumphal_arch` | Disponibilidade do Arco do Triunfo |
-| `scenario_event_state` | Gravação e leitura de fórmulas, textos e decisões na beta 1 |
+| `scenario_event_state` | Gravação e leitura de fórmulas, textos e decisões |
 
 Consulte o fluxo de testes da [branch principal](../.github/workflows/campaign-localization.yml) ou da [beta 1](https://github.com/csfreitas/claudius/blob/v0.1.0-beta.1/.github/workflows/campaign-localization.yml) para ver as suítes executadas em Debug e Release no Windows e no Linux.
 
@@ -59,21 +59,13 @@ $testDir = New-Item -ItemType Directory -Path (Join-Path $env:TEMP ([guid]::NewG
 
 Use o gerador do Visual Studio para MSVC x64 e deixe o NASM disponível no terminal para o suporte a vídeo AV1. Extraia os pacotes de desenvolvimento do SDL2 e do SDL2_mixer para Visual C++ em `ext/SDL2/`. O exemplo usa as versões 2.32.10 e 2.8.2, respectivamente.
 
-Configure uma pasta de compilação nova. **Escolha apenas um dos comandos** conforme a versão do código.
-
-**Branch `main`**
-
-```powershell
-cmake -S . -B build -A x64 -DSDL_VERSION=2 -DAV1_VIDEO_SUPPORT=ON
-```
-
-**Tag `v0.1.0-beta.1`**
+Configure uma pasta de compilação nova com a verificação dos arquivos do pacote ativada.
 
 ```powershell
 cmake -S . -B build -A x64 -DSDL_VERSION=2 -DAV1_VIDEO_SUPPORT=ON -DCLAUDIUS_WINDOWS_PACKAGE=ON
 ```
 
-Na beta, o motor incorpora os hashes dos arquivos esperados. Recompile o motor se alterar os recursos.
+O motor incorpora os hashes dos arquivos esperados. Recompile o motor se alterar os recursos.
 
 Em seguida, compile e gere o ZIP. O script procura `augustus.exe` em `build/Release`. Escolha um destino que ainda não exista.
 
@@ -82,14 +74,14 @@ cmake --build build --config Release
 ./tools/claudius/package.ps1 -Build "$PWD/build/Release" -Sdl "$PWD/ext/SDL2/SDL2-2.32.10" -Mixer "$PWD/ext/SDL2/SDL2_mixer-2.8.2" -Destination "$PWD/deploy/Claudius-Windows-x64"
 ```
 
-Na beta 1, rode também as verificações de imagens e do pacote com Python.
+Rode também as verificações de imagens e do pacote com Python.
 
 ```powershell
 python tests/asset_references/check.py
 python tests/claudius/check_package.py deploy/Claudius-Windows-x64
 ```
 
-Na beta 1, `Claudius.exe --check-installation` confere o pacote sem carregar o perfil. O código de saída é `0` quando está tudo certo, `1` quando há avisos sobre arquivos opcionais e `2` quando há um erro que impede a inicialização. O botão **Verificar instalação** também confere a pasta do Caesar III e a campanha selecionada.
+`Claudius.exe --check-installation` confere o pacote sem carregar o perfil. O código de saída é `0` quando está tudo certo, `1` quando há avisos sobre arquivos opcionais e `2` quando há um erro que impede a inicialização. O botão **Verificar instalação** também confere a pasta do Caesar III e a campanha selecionada.
 
 Para testar uma instalação, extraia o ZIP em outra pasta e abra **Claudius.exe**. Instale uma tradução parcial, confira os trechos traduzidos e os originais, atualize o pacote e remova-o. O texto original deve voltar a aparecer.
 
