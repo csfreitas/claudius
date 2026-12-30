@@ -2143,11 +2143,6 @@ static void handle_input(const mouse *m, const hotkeys *h)
     unsigned prev_focus = data.focus_button;
     data.focus_button = 0;
 
-    bottom_buttons[NUM_BOTTOM_BUTTONS - 1].is_disabled = !data.has_changes;
-    if (complex_button_handle_mouse_array(bottom_buttons, md, NUM_BOTTOM_BUTTONS)) {
-        return;
-    }
-
     //  categories first (so clicks don't fall through)
 
     if (page_is_category(data.page)) {
@@ -2193,8 +2188,9 @@ static void handle_input(const mouse *m, const hotkeys *h)
         }
     }
 
-    //  page buttons
+    //  bottom and page buttons
 
+    handled |= complex_button_handle_mouse_array(bottom_buttons, md, NUM_BOTTOM_BUTTONS);
     handled |= generic_buttons_handle_mouse(md, 0, 0, page_buttons, CONFIG_PAGES, &data.page_focus_button);
 
     if (!handled && (m->right.went_up || h->close_pressed)) {
